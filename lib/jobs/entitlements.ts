@@ -29,10 +29,10 @@ export const PLAN_TO_TIER: Record<string, PlanTier> = {
 
 export const PLAN_ENTITLEMENTS: Record<PlanTier, Record<FeatureKey, FeatureQuotaRule>> = {
   free: {
-    resume_extract: { period: 'monthly', limit: 3, refundCap: 5 },
-    resume_upload: { period: 'lifetime', limit: 2, refundCap: 5 },
-    ai_evaluate: { period: 'monthly', limit: 3, refundCap: 5 },
-    referral_request: { period: 'monthly', limit: 2, refundCap: 5 },
+    resume_extract: { period: 'monthly', limit: 10, refundCap: 5 },
+    resume_upload: { period: 'lifetime', limit: 10, refundCap: 5 },
+    ai_evaluate: { period: 'monthly', limit: 10, refundCap: 5 },
+    referral_request: { period: 'monthly', limit: 10, refundCap: 5 },
   },
   pro: {
     resume_extract: { period: 'monthly', limit: 100, refundCap: 20 },
