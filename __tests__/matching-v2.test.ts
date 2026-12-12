@@ -222,4 +222,51 @@ describe('Job Matching v2 Engine', () => {
       expect.arrayContaining(['meta ads', 'google ads', 'roas'])
     );
   });
+
+  it('expands versioned/compound skills, extracts skills from bullets when skills[] is empty, and normalizes locations', () => {
+    const base = createDefaultResumeDocument();
+    base.contact.location = 'Bengaluru / Remote';
+    base.skills = [
+      { category: 'Backend', items: ['Java 17', 'CI/CD (Jenkins, GitHub Actions)', 'Redis Cache'] },
+    ];
+    base.experience = [
+      {
+        id: '1',
+        roleTitle: 'Senior Developer',
+        company: 'Oracle',
+        startDate: '2020-01',
+        endDate: 'Present',
+        isCurrent: true,
+        location: 'Bengaluru',
+        bullets: ['Built microservices with Spring Boot and Kafka'],
+      },
+    ];
+
+    const profile = buildCandidateProfile(base);
+    expect(profile.homeCity).toBe('Bengaluru');
+    expect(profile.canonicalSkills).toEqual(
+      expect.arrayContaining(['java', 'java 17', 'jenkins', 'github actions', 'redis'])
+    );
+
+    const sparse = createDefaultResumeDocument();
+    sparse.contact.location = 'Hyderabad - Secunderabad, Telangana';
+    sparse.skills = [];
+    sparse.experience = [
+      {
+        id: '1',
+        roleTitle: 'Backend Engineer',
+        company: 'TechCorp',
+        startDate: '2021-01',
+        endDate: 'Present',
+        isCurrent: true,
+        location: 'Hyderabad',
+        bullets: ['Built REST APIs in Python, Django, and PostgreSQL on AWS'],
+      },
+    ];
+    const sparseProfile = buildCandidateProfile(sparse);
+    expect(sparseProfile.homeCity).toBe('Hyderabad');
+    expect(sparseProfile.canonicalSkills).toEqual(
+      expect.arrayContaining(['python', 'django', 'postgresql', 'aws'])
+    );
+  });
 });

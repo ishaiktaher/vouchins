@@ -213,6 +213,11 @@ export function detectRoleDomainV2(title: string, skills: string[] = []): string
   if (/\b(manual testing|automation testing|regression testing|stlc|uat|selenium|tosca|soap\s*ui|playwright|cypress|qa)\b/.test(skillCorpus)) {
     return 'qa_sdet';
   }
+  const hasBackend = /\b(spring boot|spring mvc|microservices|kafka|hibernate|django|fastapi|express|nestjs|golang|java)\b/.test(skillCorpus);
+  const hasFrontend = /\b(react|angular|vue|next\.js|nextjs|svelte|tailwind)\b/.test(skillCorpus);
+  if (hasBackend && hasFrontend) return 'fullstack';
+  if (hasBackend) return 'backend';
+  if (hasFrontend) return 'frontend';
   return 'general_tech';
 }
 
@@ -239,16 +244,19 @@ const REGION_OR_COUNTRY_TOKENS = new Set([
 export function extractCityFromLocation(rawLocation?: string | null): string {
   const raw = (rawLocation || '').trim();
   if (!raw) return '';
+  const workModeTokens = new Set(['remote', 'hybrid', 'onsite', 'on-site', 'work from home', 'wfh', 'anywhere']);
   const parts = raw
-    .split(/[,;|/]+/)
+    .split(/[,;|/·]+/)
     .map((p) => p.trim())
-    .filter(Boolean);
-  if (parts.length <= 1) return raw;
+    .filter((p) => p && !workModeTokens.has(p.toLowerCase()));
+  if (parts.length <= 1) {
+    const single = parts[0] || raw;
+    return single.includes(' - ') ? single.split(' - ')[0].trim() : single;
+  }
 
   const nonRegionParts = parts.filter((p) => !REGION_OR_COUNTRY_TOKENS.has(p.toLowerCase()));
-  if (nonRegionParts.length === 0) return parts[0];
-  // When formatted as "Neighborhood, City, State, Country", pick the last non-region token ("City")
-  return nonRegionParts[nonRegionParts.length - 1];
+  const chosen = nonRegionParts.length === 0 ? parts[0] : nonRegionParts[nonRegionParts.length - 1];
+  return chosen.includes(' - ') ? chosen.split(' - ')[0].trim() : chosen;
 }
 
 export interface CandidateProfileV2 {
@@ -492,17 +500,63 @@ export function buildCandidateProfile(
     : options?.explicitSkills || [];
 
   const extractedProfile = doc?.extractedProfile;
-  const combinedSkills = Array.from(
-    new Set([
-      ...rawSkills,
-      ...(extractedProfile?.skills || []),
-      ...(extractedProfile?.toolsAndPlatforms || []),
-    ].filter(Boolean))
-  );
+  const rawDocSkillItems = doc && Array.isArray(doc.skills)
+    ? doc.skills.flatMap((g) => (Array.isArray(g?.items) ? g.items : []))
+    : [];
+  const baseSkills = [
+    ...rawSkills,
+    ...rawDocSkillItems,
+    ...(extractedProfile?.skills || []),
+    ...(extractedProfile?.toolsAndPlatforms || []),
+  ].filter(Boolean);
 
-  const canonicalSkills = Array.from(
-    new Set(combinedSkills.map(normalizeSkillToken).filter(Boolean))
-  );
+  // Fallback when resume skills[] is sparse/empty: scan summary & experience bullets
+  if (doc && rawDocSkillItems.length === 0) {
+    const bulletCorpus = [
+      doc.summary || '',
+      ...(Array.isArray(doc.experience) ? doc.experience.flatMap((e) => [e.roleTitle || '', ...(e.bullets || [])]) : []),
+    ]
+      .join(' ')
+      .toLowerCase();
+    for (const tech of [...COMMON_TECH_TAXONOMY, 'django', 'fastapi', 'flask', 'spring boot', 'kafka', 'selenium', 'playwright', 'cypress', 'tosca']) {
+      if (containsSkill(bulletCorpus, tech)) {
+        baseSkills.push(tech);
+      }
+    }
+  }
+
+  const combinedSkills = Array.from(new Set(baseSkills));
+
+  const expandedSkills: string[] = [];
+  const pushNormalizedWithVariants = (rawTok: string) => {
+    const tok = normalizeSkillToken(rawTok);
+    if (!tok) return;
+    expandedSkills.push(tok);
+    // Strip trailing version numbers (e.g. "java 8", "java 17", "python 3" -> "java", "python")
+    const withoutVersion = tok.replace(/\s+\d+(\.\d+)*$/, '').trim();
+    if (withoutVersion && withoutVersion !== tok) expandedSkills.push(withoutVersion);
+    if (tok === 'redis cache') expandedSkills.push('redis');
+    if (tok === 'spring mvc') expandedSkills.push('spring');
+    if (/^(amazon\s+(eks|ecs|rds|s3|ec2|lambda|sqs|sns)|aws\s+\w+|cloudwatch)$/.test(tok)) {
+      expandedSkills.push('aws');
+    }
+  };
+
+  for (const s of combinedSkills) {
+    pushNormalizedWithVariants(s);
+    // Split compound skill chips like "HTML/CSS" or "CI/CD (Jenkins, GitHub Actions)"
+    if (/[\/(),]/.test(s) && !/^ci\/cd$/i.test(s.trim())) {
+      const subParts = s
+        .split(/[\/(),]+/)
+        .map((p) => p.trim())
+        .filter((p) => p.length >= 2 && p.length <= 35);
+      for (const part of subParts) {
+        pushNormalizedWithVariants(part);
+      }
+    }
+  }
+
+  const canonicalSkills = Array.from(new Set(expandedSkills));
   const primaryStack = canonicalSkills.filter((s) => !GENERIC_SKILL_TOKENS.has(s)).slice(0, 15);
 
   let currentRole = options?.fallbackRole?.trim() || '';

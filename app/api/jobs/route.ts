@@ -420,23 +420,58 @@ export async function GET(request: Request) {
           });
           if (!rpcErr && Array.isArray(rpcRows) && rpcRows.length > 0) {
             rpcMatchedIds = rpcRows.map((r: any) => r.id).filter(Boolean);
+          } else if (rpcErr) {
+            console.warn("match_jobs_pool RPC error:", rpcErr.message || rpcErr);
           }
-        } catch {
-          // Graceful fallback if match_jobs_pool RPC is not yet migrated
+
+          // Widen recency window when niche city/stack yields fewer than 20 pool hits
+          if (!rpcErr && isAuthenticated && rpcMatchedIds.length < 20) {
+            const { data: wideRows, error: wideErr } = await (supabaseAdmin as any).rpc("match_jobs_pool", {
+              p_primary_skills: candidateProfileV2.primaryStack,
+              p_all_skills: candidateProfileV2.canonicalSkills,
+              p_candidate_yoe: candidateProfileV2.totalYoe,
+              p_role_domain: candidateProfileV2.roleDomain,
+              p_work_mode: workModeParam,
+              p_location_patterns: locPatterns,
+              p_company_patterns: compPatterns,
+              p_search_query: queryStr.trim(),
+              p_since: null,
+              p_pool_limit: poolLimit,
+            });
+            if (!wideErr && Array.isArray(wideRows) && wideRows.length > rpcMatchedIds.length) {
+              rpcMatchedIds = wideRows.map((r: any) => r.id).filter(Boolean);
+            }
+          }
+        } catch (rpcException) {
+          console.warn("match_jobs_pool fallback triggered:", rpcException);
         }
       }
 
       if (rpcMatchedIds.length > 0) {
-        const [{ data: poolData }, { count: estCount }] = await Promise.all([
-          supabaseAdmin
-            .from("jobs")
-            .select(JOB_POOL_LIGHT_COLUMNS)
-            .in("id", rpcMatchedIds),
+        const idChunks: string[][] = [];
+        for (let i = 0; i < rpcMatchedIds.length; i += 150) {
+          idChunks.push(rpcMatchedIds.slice(i, i + 150));
+        }
+        const [chunkResults, countResult] = await Promise.all([
+          Promise.all(
+            idChunks.map((chunk) =>
+              supabaseAdmin
+                .from("jobs")
+                .select(JOB_POOL_LIGHT_COLUMNS)
+                .in("id", chunk)
+            )
+          ),
           buildBaseDbQuery(true, true).limit(1),
         ]);
-        rawDbJobs = poolData || [];
-        totalCount = typeof estCount === "number" ? estCount : rawDbJobs.length;
-      } else {
+        const chunkErrors = chunkResults.map((r) => r.error).filter(Boolean);
+        if (chunkErrors.length > 0) {
+          console.warn("Pool hydration chunk error:", chunkErrors[0]);
+        }
+        rawDbJobs = chunkResults.flatMap((res) => res.data || []);
+        totalCount = typeof countResult.count === "number" ? countResult.count : rawDbJobs.length;
+      }
+
+      if (rawDbJobs.length === 0) {
         const { data: dbData, count: dbCount, error: dbError } = await buildBaseDbQuery(true, true)
           .order("created_at", { ascending: false })
           .range(0, poolLimit - 1);
