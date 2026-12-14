@@ -588,11 +588,11 @@ function transformDbJobToRecommendedJob(job: any): RecommendedJob {
       salaryRange: formatLocalizedSalary(job.salary_range, location, experienceLevel, title),
       postedAt,
       createdAt: job.created_at || undefined,
-      matchScore: job.match_score || matchScore,
+      matchScore: typeof job.match_score === 'number' ? job.match_score : matchScore,
       matchBreakdown: job.match_breakdown || {
-        skillsScore: Math.min(98, (job.match_score || matchScore) + 3),
-        experienceScore: Math.max(78, (job.match_score || matchScore) - 4),
-        stackScore: job.match_score || matchScore,
+        skillsScore: Math.min(98, (typeof job.match_score === 'number' ? job.match_score : matchScore) + 3),
+        experienceScore: Math.max(78, (typeof job.match_score === 'number' ? job.match_score : matchScore) - 4),
+        stackScore: typeof job.match_score === 'number' ? job.match_score : matchScore,
       },
       whyYouMatch:
         job.why_you_match ||
@@ -1150,6 +1150,31 @@ export function JobRecommendationsDashboard() {
       }
     });
   }, [loadJobs, isLoadingProfile, staleStorageKey]);
+
+  const handleCopyJobLink = React.useCallback((job: RecommendedJob) => {
+    if (typeof window === 'undefined') return;
+    const jobUrl = `${window.location.origin}/jobs/${encodeURIComponent(job.id)}`;
+    navigator.clipboard.writeText(jobUrl);
+    toast.success('Job link copied to clipboard');
+  }, []);
+
+  const handleShareJob = React.useCallback((job: RecommendedJob) => {
+    if (typeof window === 'undefined') return;
+    const jobUrl = `${window.location.origin}/jobs/${encodeURIComponent(job.id)}`;
+    const shareText = `Check out this ${job.title} role at ${job.companyName}${job.location ? ` (${job.location})` : ''} on Vouchins: ${jobUrl}`;
+    if (navigator.share) {
+      navigator.share({
+        title: `${job.title} at ${job.companyName}`,
+        text: `Check out this ${job.title} role at ${job.companyName}`,
+        url: jobUrl,
+      }).catch(() => {
+        navigator.clipboard.writeText(jobUrl);
+        toast.success('Job link copied to clipboard');
+      });
+    } else {
+      window.open(`https://wa.me/?text=${encodeURIComponent(shareText)}`, '_blank', 'noopener,noreferrer');
+    }
+  }, []);
 
   const handleLoadMore = React.useCallback(() => {
     if (isLoadingMoreRef.current || isLoadingJobsRef.current || !hasMoreRef.current) return;
@@ -3031,10 +3056,12 @@ export function JobRecommendationsDashboard() {
 
                           {/* Match Score Ring / Badge */}
                           <div className="flex items-center gap-2">
-                            <div className="px-2.5 py-1 rounded-full bg-emerald-50 border border-emerald-200 text-emerald-800 text-xs font-bold flex items-center gap-1 shadow-xs">
-                              {/* <Zap className="h-3 w-3 text-emerald-600" /> */}
-                              <span>{job.matchScore}% Match</span>
-                            </div>
+                            {hasUploadedResume && (
+                              <div className="px-2.5 py-1 rounded-full bg-emerald-50 border border-emerald-200 text-emerald-800 text-xs font-bold flex items-center gap-1 shadow-xs">
+                                {/* <Zap className="h-3 w-3 text-emerald-600" /> */}
+                                <span>{job.matchScore}% Match</span>
+                              </div>
+                            )}
 
                             <button
                               onClick={(e) => toggleSaveJob(e, job.id)}
@@ -3220,16 +3247,33 @@ export function JobRecommendationsDashboard() {
                         {selectedJob.title}
                       </span>
                     </div>
-                    <Link
-                      href={`/jobs/${encodeURIComponent(selectedJob.id)}`}
-                      target="_blank"
-                      rel="noopener noreferrer"
-                      aria-label="Open job details in new tab"
-                      title="Open job details"
-                      className="p-1.5 rounded-lg border border-neutral-200 bg-white text-[#0A1B5C] hover:bg-neutral-50 shrink-0"
-                    >
-                      <ExternalLink className="h-3.5 w-3.5" />
-                    </Link>
+                    <DropdownMenu>
+                      <DropdownMenuTrigger asChild>
+                        <button
+                          type="button"
+                          aria-label="More job actions"
+                          className="p-2 rounded-xl border border-neutral-200 bg-white text-[#0A1B5C] hover:bg-neutral-50 shrink-0 active:scale-95 transition-all"
+                        >
+                          <MoreHorizontal className="h-3.5 w-3.5" />
+                        </button>
+                      </DropdownMenuTrigger>
+                      <DropdownMenuContent align="end" className="w-44 rounded-xl p-1 z-50">
+                        <DropdownMenuItem
+                          onClick={() => handleShareJob(selectedJob)}
+                          className="rounded-lg text-xs font-semibold text-neutral-700 cursor-pointer flex items-center gap-2"
+                        >
+                          <Share2 className="h-3.5 w-3.5 text-[#0A1B5C]" />
+                          <span>Share</span>
+                        </DropdownMenuItem>
+                        <DropdownMenuItem
+                          onClick={() => handleCopyJobLink(selectedJob)}
+                          className="rounded-lg text-xs font-semibold text-neutral-700 cursor-pointer flex items-center gap-2"
+                        >
+                          <Copy className="h-3.5 w-3.5 text-[#0A1B5C]" />
+                          <span>Copy Link</span>
+                        </DropdownMenuItem>
+                      </DropdownMenuContent>
+                    </DropdownMenu>
                   </div>
                 </div>
 
@@ -3282,14 +3326,30 @@ export function JobRecommendationsDashboard() {
 
                   {/* Match Score Gauge Header */}
                   <div className="flex sm:flex-col items-center sm:items-end justify-between shrink-0 pt-2 sm:pt-0 border-t sm:border-t-0 border-neutral-100">
-                    <div className="text-left sm:text-right">
-                      <div className="text-xl sm:text-2xl font-bold text-[#0A1B5C] flex items-center gap-1">
-                        {selectedJob.matchScore}%
+                    {hasUploadedResume ? (
+                      <div className="text-left sm:text-right">
+                        <div className="text-xl sm:text-2xl font-bold text-[#0A1B5C] flex items-center gap-1">
+                          {selectedJob.matchScore}%
+                        </div>
+                        <span className="text-[10px] font-semibold text-emerald-700 uppercase tracking-wider block">
+                          High Conviction Match
+                        </span>
                       </div>
-                      <span className="text-[10px] font-semibold text-emerald-700 uppercase tracking-wider block">
-                        High Conviction Match
-                      </span>
-                    </div>
+                    ) : (
+                      <Link
+                        href={!user ? '/login?redirect=/jobs' : '/jobs/resume'}
+                        className="inline-flex flex-col items-start sm:items-end px-3.5 py-2 rounded-2xl bg-[#0A1B5C]/5 hover:bg-[#0A1B5C]/10 border border-[#0A1B5C]/15 text-[#0A1B5C] transition-colors max-w-[210px]"
+                      >
+                        <span className="text-xs font-bold">
+                          {!user ? 'Sign in for Match %' : 'Upload Resume for Match %'}
+                        </span>
+                        <span className="text-[11px] font-medium text-neutral-600 mt-0.5 leading-snug text-left sm:text-right">
+                          {!user
+                            ? 'This score could be yours once you sign in and upload your resume'
+                            : 'Upload your resume to see your personalized score'}
+                        </span>
+                      </Link>
+                    )}
                   </div>
                 </div>
 
@@ -3413,40 +3473,18 @@ export function JobRecommendationsDashboard() {
                         </Link>
                       </DropdownMenuItem>
                       <DropdownMenuItem
-                        onClick={() => {
-                          if (typeof window === 'undefined') return;
-                          const jobUrl = `${window.location.origin}/jobs/${encodeURIComponent(selectedJob.id)}`;
-                          const shareText = `Check out this ${selectedJob.title} role at ${selectedJob.companyName}${selectedJob.location ? ` (${selectedJob.location})` : ''} on Vouchins: ${jobUrl}`;
-                          if (navigator.share) {
-                            navigator.share({
-                              title: `${selectedJob.title} at ${selectedJob.companyName}`,
-                              text: `Check out this ${selectedJob.title} role at ${selectedJob.companyName}`,
-                              url: jobUrl,
-                            }).catch(() => {
-                              navigator.clipboard.writeText(jobUrl);
-                              toast.success('Job link copied to clipboard');
-                            });
-                          } else {
-                            navigator.clipboard.writeText(jobUrl);
-                            toast.success('Job link copied to clipboard');
-                          }
-                        }}
+                        onClick={() => handleShareJob(selectedJob)}
                         className="rounded-lg text-xs font-semibold text-neutral-700 cursor-pointer flex items-center gap-2"
                       >
                         <Share2 className="h-3.5 w-3.5 text-[#0A1B5C]" />
-                        <span>Share / Copy Link</span>
+                        <span>Share</span>
                       </DropdownMenuItem>
                       <DropdownMenuItem
-                        onClick={() => {
-                          if (typeof window === 'undefined') return;
-                          const jobUrl = `${window.location.origin}/jobs/${encodeURIComponent(selectedJob.id)}`;
-                          const shareText = `Check out this ${selectedJob.title} role at ${selectedJob.companyName}${selectedJob.location ? ` (${selectedJob.location})` : ''} on Vouchins: ${jobUrl}`;
-                          window.open(`https://wa.me/?text=${encodeURIComponent(shareText)}`, '_blank', 'noopener,noreferrer');
-                        }}
+                        onClick={() => handleCopyJobLink(selectedJob)}
                         className="rounded-lg text-xs font-semibold text-neutral-700 cursor-pointer flex items-center gap-2"
                       >
-                        <MessageSquare className="h-3.5 w-3.5 text-[#0A1B5C]" />
-                        <span>Share on WhatsApp</span>
+                        <Copy className="h-3.5 w-3.5 text-[#0A1B5C]" />
+                        <span>Copy Link</span>
                       </DropdownMenuItem>
                     </DropdownMenuContent>
                   </DropdownMenu>
@@ -3515,7 +3553,7 @@ export function JobRecommendationsDashboard() {
                           <CheckCircle2 className="h-3.5 w-3.5" />
                         </span>
                         <h4 className="font-bold text-xs text-[#0A1B5C] uppercase tracking-wider">
-                          {candidateProfileSkills.length > 0
+                          {hasUploadedResume
                             ? 'Why Your Master Resume Matches This Position'
                             : `Location Match - Based in ${selectedCity || 'Your Location'}`}
                         </h4>
@@ -3525,20 +3563,24 @@ export function JobRecommendationsDashboard() {
                       </p>
                     </div>
 
-                    {/* Upload Resume Callout if candidate has no resume skills */}
-                    {candidateProfileSkills.length === 0 && (
-                      <div className="p-4 rounded-2xl bg-gradient-to-r from-[#0A1B5C]/5 to-[#4FD1C5]/10 border border-[#0A1B5C]/15 flex items-center justify-between gap-4">
+                    {/* Sign In / Upload Resume Callout if candidate has no resume */}
+                    {!hasUploadedResume && (
+                      <div className="p-4 rounded-2xl bg-gradient-to-r from-[#0A1B5C]/5 to-[#4FD1C5]/10 border border-[#0A1B5C]/15 flex flex-col sm:flex-row sm:items-center justify-between gap-3 sm:gap-4">
                         <div>
-                          <p className="text-xs font-bold text-[#0A1B5C]">Want personalized AI skill scoring?</p>
-                          <p className="text-[11px] text-neutral-500 mt-0.5">
-                            Upload your Master Resume to unlock instant ATS keyword matching and Google XYZ bullet tailoring.
+                          <p className="text-xs font-bold text-[#0A1B5C]">
+                            {!user ? 'Sign in & upload your resume for Match Insights' : 'Want personalized AI skill scoring?'}
+                          </p>
+                          <p className="text-xs text-neutral-600 mt-0.5">
+                            {!user
+                              ? 'Sign in and upload your Master Resume to view matching competencies, missing keywords, and ATS tailoring.'
+                              : 'Upload your Master Resume to unlock instant ATS keyword matching and Google XYZ bullet tailoring.'}
                           </p>
                         </div>
                         <Link
-                          href="/resume"
-                          className="px-3.5 py-2 rounded-xl bg-[#0A1B5C] hover:bg-[#11287e] text-white text-xs font-bold shrink-0 transition-colors shadow-xs"
+                          href={!user ? '/login?redirect=/jobs' : '/jobs/resume'}
+                          className="px-3.5 py-2 rounded-xl bg-[#0A1B5C] hover:bg-[#11287e] text-white text-xs font-bold shrink-0 transition-colors shadow-xs text-center"
                         >
-                          Upload Resume
+                          {!user ? 'Sign in to Unlock' : 'Upload Resume'}
                         </Link>
                       </div>
                     )}
@@ -3546,31 +3588,31 @@ export function JobRecommendationsDashboard() {
                     {/* Score Breakdown Cards */}
                     <div className="grid grid-cols-3 gap-2 sm:gap-3 text-center">
                       <div className="p-2.5 sm:p-3.5 rounded-xl bg-neutral-50 border border-neutral-200">
-                        <span className="text-[9px] sm:text-[10px] font-semibold text-neutral-400 uppercase block mb-0.5 sm:mb-1">
+                        <span className="text-[11px] font-semibold text-neutral-500 uppercase block mb-0.5 sm:mb-1">
                           Technical Skills
                         </span>
                         <span className="text-base sm:text-lg font-bold text-[#0A1B5C]">
-                          {candidateProfileSkills.length > 0 && selectedJob.matchBreakdown.skillsScore > 0
+                          {hasUploadedResume && selectedJob.matchBreakdown.skillsScore > 0
                             ? `${selectedJob.matchBreakdown.skillsScore}%`
                             : 'Resume Needed'}
                         </span>
                       </div>
                       <div className="p-2.5 sm:p-3.5 rounded-xl bg-neutral-50 border border-neutral-200">
-                        <span className="text-[9px] sm:text-[10px] font-semibold text-neutral-400 uppercase block mb-0.5 sm:mb-1">
-                          {candidateProfileSkills.length > 0 ? 'Seniority & Scope' : 'Location Fit'}
+                        <span className="text-[11px] font-semibold text-neutral-500 uppercase block mb-0.5 sm:mb-1">
+                          {hasUploadedResume ? 'Seniority & Scope' : 'Location Fit'}
                         </span>
                         <span className="text-base sm:text-lg font-bold text-[#0A1B5C]">
-                          {candidateProfileSkills.length > 0
+                          {hasUploadedResume
                             ? `${selectedJob.matchBreakdown.experienceScore}%`
                             : '100%'}
                         </span>
                       </div>
                       <div className="p-2.5 sm:p-3.5 rounded-xl bg-neutral-50 border border-neutral-200">
-                        <span className="text-[9px] sm:text-[10px] font-semibold text-neutral-400 uppercase block mb-0.5 sm:mb-1">
+                        <span className="text-[11px] font-semibold text-neutral-500 uppercase block mb-0.5 sm:mb-1">
                           Tech Stack Fit
                         </span>
                         <span className="text-base sm:text-lg font-bold text-[#0A1B5C]">
-                          {candidateProfileSkills.length > 0 && selectedJob.matchBreakdown.stackScore > 0
+                          {hasUploadedResume && selectedJob.matchBreakdown.stackScore > 0
                             ? `${selectedJob.matchBreakdown.stackScore}%`
                             : 'Resume Needed'}
                         </span>
@@ -3583,11 +3625,21 @@ export function JobRecommendationsDashboard() {
                       <div className="p-4 rounded-2xl bg-white border border-neutral-200 space-y-3">
                         <span className="text-xs font-bold text-emerald-700 uppercase tracking-wider flex items-center gap-1.5">
                           <CheckCircle2 className="h-4 w-4 text-emerald-600" />
-                          Matched Competencies ({candidateProfileSkills.length > 0 ? selectedJob.matchingSkills.length : 0})
+                          Matched Competencies ({hasUploadedResume ? selectedJob.matchingSkills.length : 0})
                         </span>
-                        {candidateProfileSkills.length === 0 ? (
+                        {!user ? (
                           <p className="text-xs text-neutral-500 font-medium">
-                            Upload your resume to see matching skills
+                            <Link href="/login?redirect=/jobs" className="text-[#0A1B5C] font-semibold hover:underline">
+                              Sign in
+                            </Link>{' '}
+                            and upload your resume to view matching insights and competencies.
+                          </p>
+                        ) : !hasUploadedResume ? (
+                          <p className="text-xs text-neutral-500 font-medium">
+                            <Link href="/jobs/resume" className="text-[#0A1B5C] font-semibold hover:underline">
+                              Upload your resume
+                            </Link>{' '}
+                            to see matching skills.
                           </p>
                         ) : selectedJob.matchingSkills.length > 0 ? (
                           <div className="flex flex-wrap gap-1.5">
@@ -3601,7 +3653,7 @@ export function JobRecommendationsDashboard() {
                             ))}
                           </div>
                         ) : (
-                          <p className="text-xs text-neutral-400 italic">
+                          <p className="text-xs text-neutral-500">
                             No direct overlap detected with skills on your active resume.
                           </p>
                         )}
@@ -3611,11 +3663,21 @@ export function JobRecommendationsDashboard() {
                       <div className="p-4 rounded-2xl bg-white border border-neutral-200 space-y-3">
                         <span className="text-xs font-bold text-amber-700 uppercase tracking-wider flex items-center gap-1.5">
                           <AlertTriangle className="h-4 w-4 text-amber-500" />
-                          Keywords Missing ({candidateProfileSkills.length > 0 ? selectedJob.missingSkills.length : 0})
+                          Keywords Missing ({hasUploadedResume ? selectedJob.missingSkills.length : 0})
                         </span>
-                        {candidateProfileSkills.length === 0 ? (
+                        {!user ? (
                           <p className="text-xs text-neutral-500 font-medium">
-                            Upload your resume to see missing keywords
+                            <Link href="/login?redirect=/jobs" className="text-[#0A1B5C] font-semibold hover:underline">
+                              Sign in
+                            </Link>{' '}
+                            and upload your resume to see missing keywords and tailoring tips.
+                          </p>
+                        ) : !hasUploadedResume ? (
+                          <p className="text-xs text-neutral-500 font-medium">
+                            <Link href="/jobs/resume" className="text-[#0A1B5C] font-semibold hover:underline">
+                              Upload your resume
+                            </Link>{' '}
+                            to see missing keywords.
                           </p>
                         ) : selectedJob.missingSkills.length > 0 ? (
                           <div className="flex flex-wrap gap-1.5">
@@ -3628,12 +3690,16 @@ export function JobRecommendationsDashboard() {
                               </span>
                             ))}
                           </div>
-                        ) : (
+                        ) : selectedJob.matchingSkills.length > 0 ? (
                           <p className="text-xs text-emerald-700 font-medium">
                             ✓ Great alignment - No missing core keywords detected.
                           </p>
+                        ) : (
+                          <p className="text-xs text-neutral-500">
+                            No specific required keywords detected for this role.
+                          </p>
                         )}
-                        {candidateProfileSkills.length > 0 && (
+                        {hasUploadedResume && (
                           <div className="flex items-center gap-3 pt-1 flex-wrap">
                             {selectedJob.missingSkills.length > 0 ? (
                               <button
@@ -3645,12 +3711,12 @@ export function JobRecommendationsDashboard() {
                                 <span>1-Click add missing keywords via Tailor Studio</span>
                                 <ArrowRight className="h-3 w-3" />
                               </button>
-                            ) : (
+                            ) : selectedJob.matchingSkills.length > 0 ? (
                               <span className="text-[11px] font-semibold text-emerald-700 flex items-center gap-1">
                                 <CheckCircle2 className="h-3 w-3 text-emerald-600" />
                                 <span>All target keywords matched</span>
                               </span>
-                            )}
+                            ) : null}
                             <Link
                               href={`/jobs/resume/studio${masterResumeId ? `?id=${masterResumeId}` : ''}`}
                               className="text-[11px] font-medium text-neutral-500 hover:text-[#0A1B5C] hover:underline flex items-center gap-1"
@@ -3900,17 +3966,6 @@ export function JobRecommendationsDashboard() {
                 {/* TAB 3: FULL JOB DESCRIPTION */}
                 {activeDetailTab === 'description' && (
                   <div className="space-y-6 text-left">
-                    {/* Direct Link to Full Job Details Page */}
-                    <div className="flex justify-start">
-                      <Link
-                        href={`/jobs/${encodeURIComponent(selectedJob.id)}`}
-                        className="px-3.5 py-2 rounded-xl bg-[#0A1B5C] hover:bg-[#11287e] text-white text-xs font-semibold inline-flex items-center gap-1.5 shrink-0 transition-colors"
-                      >
-                        <span>View Full Description</span>
-                        <ExternalLink className="h-3.5 w-3.5 text-[#4FD1C5]" />
-                      </Link>
-                    </div>
-
                     {/* About Company */}
                     <div>
                       <h4 className="text-xs font-semibold uppercase tracking-wider text-neutral-500 mb-2">
@@ -3983,6 +4038,17 @@ export function JobRecommendationsDashboard() {
                           </div>
                         ))}
                       </div>
+                    </div>
+
+                    {/* Direct Link to Full Job Details Page */}
+                    <div className="pt-2 flex justify-start">
+                      <Link
+                        href={`/jobs/${encodeURIComponent(selectedJob.id)}`}
+                        className="px-3.5 py-2 rounded-xl bg-[#0A1B5C] hover:bg-[#11287e] text-white text-xs font-semibold inline-flex items-center gap-1.5 shrink-0 transition-colors"
+                      >
+                        <span>View Full Description</span>
+                        <ExternalLink className="h-3.5 w-3.5 text-[#4FD1C5]" />
+                      </Link>
                     </div>
                   </div>
                 )}

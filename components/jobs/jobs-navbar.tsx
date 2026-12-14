@@ -69,47 +69,45 @@ export function JobsNavbar({
 
     let isMounted = true;
     async function loadAtsScore() {
-      // 1. Primary path: Fetch from cached resumes API which resolves the Primary Master Resume score with live calibration
+      if (!user?.id) return;
+
+      // Fast path: Direct Supabase query for active user's latest evaluation score
+      try {
+        const { data: primaryResume } = await supabase
+          .from('job_resumes')
+          .select('id')
+          .eq('user_id', user.id)
+          .order('updated_at', { ascending: false })
+          .limit(1)
+          .maybeSingle();
+
+        if (primaryResume?.id) {
+          const { data, error } = await supabase
+            .from('job_evaluations')
+            .select('overall_score')
+            .eq('resume_id', primaryResume.id)
+            .order('created_at', { ascending: false })
+            .limit(1)
+            .maybeSingle();
+
+          if (!error && data && typeof data.overall_score === 'number') {
+            if (isMounted) setDynamicAtsScore(data.overall_score);
+            return;
+          }
+        }
+      } catch {
+        // Fallback to cached resumes API
+      }
+
       try {
         const data = await fetchCachedResumes();
         const primary = data.resumes?.find((r: any) => r.isPrimary) || data.resumes?.[0];
         const resolvedScore = primary?.evaluation?.overallScore ?? data.latestScore;
         if (isMounted && typeof resolvedScore === 'number') {
           setDynamicAtsScore(resolvedScore);
-          return;
         }
       } catch {
-        // Fallback
-      }
-
-      // 2. Direct Supabase query fallback for active user's primary resume
-      if (user?.id) {
-        try {
-          const { data: primaryResume } = await supabase
-            .from('job_resumes')
-            .select('id')
-            .eq('user_id', user.id)
-            .order('updated_at', { ascending: false })
-            .limit(1)
-            .maybeSingle();
-
-          if (primaryResume?.id) {
-            const { data, error } = await supabase
-              .from('job_evaluations')
-              .select('overall_score')
-              .eq('resume_id', primaryResume.id)
-              .order('created_at', { ascending: false })
-              .limit(1)
-              .maybeSingle();
-
-            if (!error && data && typeof data.overall_score === 'number') {
-              if (isMounted) setDynamicAtsScore(data.overall_score);
-              return;
-            }
-          }
-        } catch {
-          // Fallback / guest mode
-        }
+        // Fallback / guest mode
       }
     }
 

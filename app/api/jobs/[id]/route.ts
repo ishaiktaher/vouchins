@@ -25,11 +25,17 @@ export async function GET(
       return NextResponse.json({ error: "Job ID is required" }, { status: 400 });
     }
 
-    const { data: job, error: dbError } = await supabaseAdmin
-      .from("jobs")
-      .select("*")
-      .eq("id", id)
-      .maybeSingle();
+    const [{ data: job, error: dbError }, authCheck] = await Promise.all([
+      supabaseAdmin
+        .from("jobs")
+        .select("*")
+        .eq("id", id)
+        .maybeSingle(),
+      verifyJobsAccess(request).catch((authErr) => {
+        console.warn("Job detail auth resolution note:", authErr);
+        return { allowed: false, userId: undefined } as any;
+      }),
+    ]);
 
     if (dbError) {
       console.error("Error fetching job by ID:", dbError);
@@ -51,14 +57,16 @@ export async function GET(
     let authUserId: string | undefined;
 
     try {
-      const authCheck = await verifyJobsAccess(request);
       if (authCheck.allowed && authCheck.userId) {
         authUserId = authCheck.userId;
-        const { data: userData } = await supabaseAdmin
-          .from("users")
-          .select("city, company:companies(name)")
-          .eq("id", authCheck.userId)
-          .maybeSingle();
+        const [{ data: userData }, { row: latestResume, error: resumeErr }] = await Promise.all([
+          supabaseAdmin
+            .from("users")
+            .select("city, company:companies(name)")
+            .eq("id", authCheck.userId)
+            .maybeSingle(),
+          getActiveResumeRow(supabaseAdmin, authCheck.userId),
+        ]);
 
         if (userData?.city?.trim() && isValidGeographicLocation(userData.city)) {
           candidateLocation = userData.city.trim();
@@ -68,10 +76,6 @@ export async function GET(
           candidateCurrentCompany = registeredCompany;
         }
 
-        const { row: latestResume, error: resumeErr } = await getActiveResumeRow(
-          supabaseAdmin,
-          authCheck.userId
-        );
         if (resumeErr) {
           console.error("Active resume lookup error in /api/jobs/[id]:", resumeErr);
           return NextResponse.json({ error: "Failed to load active resume" }, { status: 500 });
@@ -125,8 +129,10 @@ export async function GET(
       fallbackCompany: candidateCurrentCompany,
       isStillWorking: isCurrentlyWorking,
     });
-    const matchEvaluation =
-      candidateProfileV2.canonicalSkills.length > 0
+    const hasCandidateMatchContext =
+      hasMasterResume || candidateSkills.length > 0 || candidateProfileV2.canonicalSkills.length > 0;
+    const matchEvaluation = hasCandidateMatchContext
+      ? candidateProfileV2.canonicalSkills.length > 0
         ? scoreJobV2(candidateProfileV2, job)
         : evaluateJobMatch(
             {
@@ -146,27 +152,33 @@ export async function GET(
               currentCompany: candidateCurrentCompany,
               isStillWorking: isCurrentlyWorking,
             }
-          );
+          )
+      : null;
 
     let insiderCount = 0;
     try {
-      const { data: companiesData } = await supabaseAdmin
-        .from("companies")
-        .select("id, name");
+      const companyToken = (job.company_name || "").trim().split(/\s+/)[0];
+      if (companyToken) {
+        const { data: companiesData } = await supabaseAdmin
+          .from("companies")
+          .select("id, name")
+          .ilike("name", `%${companyToken}%`)
+          .limit(15);
 
-      if (companiesData) {
-        const lowerComp = (job.company_name || "").toLowerCase();
-        const matched = companiesData.filter((c) => {
-          const n = c.name.toLowerCase();
-          return lowerComp.includes(n) || n.includes(lowerComp);
-        });
-        if (matched.length > 0) {
-          const { count } = await supabaseAdmin
-            .from("users")
-            .select("id", { count: "exact", head: true })
-            .in("company_id", matched.map((c) => c.id))
-            .eq("is_verified", true);
-          insiderCount = count || 0;
+        if (companiesData) {
+          const lowerComp = (job.company_name || "").toLowerCase();
+          const matched = companiesData.filter((c) => {
+            const n = c.name.toLowerCase();
+            return lowerComp.includes(n) || n.includes(lowerComp);
+          });
+          if (matched.length > 0) {
+            const { count } = await supabaseAdmin
+              .from("users")
+              .select("id", { count: "exact", head: true })
+              .in("company_id", matched.map((c) => c.id))
+              .eq("is_verified", true);
+            insiderCount = count || 0;
+          }
         }
       }
     } catch {
@@ -199,11 +211,11 @@ export async function GET(
         external_apply_url: cleanJobApplyUrl(job.external_apply_url),
         is_internal: Boolean(job.is_internal || job.recruiter_id),
         recruiter_id: job.recruiter_id || null,
-        match_score: matchEvaluation.matchScore,
-        match_breakdown: matchEvaluation.matchBreakdown,
-        why_you_match: matchEvaluation.whyYouMatch,
-        matching_skills: matchEvaluation.matchingSkills,
-        missing_skills: matchEvaluation.missingSkills,
+        match_score: matchEvaluation ? matchEvaluation.matchScore : null,
+        match_breakdown: matchEvaluation ? matchEvaluation.matchBreakdown : null,
+        why_you_match: matchEvaluation ? matchEvaluation.whyYouMatch : null,
+        matching_skills: matchEvaluation ? matchEvaluation.matchingSkills : [],
+        missing_skills: matchEvaluation ? matchEvaluation.missingSkills : [],
         insider_count: insiderCount,
         created_at: job.created_at,
       },

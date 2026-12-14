@@ -574,12 +574,15 @@ export async function GET(request: Request) {
       return 0;
     };
 
+    const hasCandidateMatchContext =
+      hasMasterResume || candidateSkills.length > 0 || candidateProfileV2.canonicalSkills.length > 0;
+
     // 5. Augment DB jobs with v2 match calculation (skills, YoE, domain, location) and insider counts
     const augmentedDbJobs = rawDbJobs.map((j: any) => {
       const count = getInsiderCount(j.company_name || "");
       const workplaceType = detectWorkMode(j.location || "");
-      const matchEvaluation =
-        candidateProfileV2.canonicalSkills.length > 0
+      const matchEvaluation = hasCandidateMatchContext
+        ? candidateProfileV2.canonicalSkills.length > 0
           ? scoreJobV2(candidateProfileV2, j)
           : evaluateJobMatch(
               {
@@ -601,7 +604,8 @@ export async function GET(request: Request) {
                 isStillWorking: isCurrentlyWorking,
                 extractedProfile: candidateExtractedProfile,
               }
-            );
+            )
+        : null;
 
       return {
         id: j.id,
@@ -618,16 +622,19 @@ export async function GET(request: Request) {
         requirements: j.requirements || "",
         external_apply_url: cleanJobApplyUrl(j.external_apply_url),
         is_internal: false,
-        match_score: matchEvaluation.matchScore,
-        match_breakdown: matchEvaluation.matchBreakdown,
-        why_you_match: matchEvaluation.whyYouMatch,
-        matching_skills: matchEvaluation.matchingSkills,
-        missing_skills: matchEvaluation.missingSkills,
-        band: (matchEvaluation as any).band,
-        yoe_fit: (matchEvaluation as any).yoeFit,
-        gates_triggered: (matchEvaluation as any).gatesTriggered,
-        tailored_bullet_suggestion: (matchEvaluation as any).tailoredBulletSuggestion,
-        is_recommended: candidateProfileV2.canonicalSkills.length > 0 ? matchEvaluation.isRecommended : false,
+        match_score: matchEvaluation ? matchEvaluation.matchScore : null,
+        match_breakdown: matchEvaluation ? matchEvaluation.matchBreakdown : null,
+        why_you_match: matchEvaluation ? matchEvaluation.whyYouMatch : null,
+        matching_skills: matchEvaluation ? matchEvaluation.matchingSkills : [],
+        missing_skills: matchEvaluation ? matchEvaluation.missingSkills : [],
+        band: (matchEvaluation as any)?.band,
+        yoe_fit: (matchEvaluation as any)?.yoeFit,
+        gates_triggered: (matchEvaluation as any)?.gatesTriggered,
+        tailored_bullet_suggestion: (matchEvaluation as any)?.tailoredBulletSuggestion,
+        is_recommended:
+          matchEvaluation && candidateProfileV2.canonicalSkills.length > 0
+            ? matchEvaluation.isRecommended
+            : false,
         insider_count: count,
         created_at: j.created_at,
       };

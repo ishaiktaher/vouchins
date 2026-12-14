@@ -23,6 +23,7 @@ import { toast } from 'sonner';
 import { JobsNavbar } from '@/components/jobs/jobs-navbar';
 import { JobsSidebar } from '@/components/jobs/jobs-sidebar';
 import { CompanyLogo } from '@/components/jobs/company-logo';
+import { useUser } from '@/components/user-provider';
 import { Button } from '@/components/ui/button';
 import { cleanJobApplyUrl } from '@/lib/jobs/url-cleaner';
 
@@ -77,8 +78,11 @@ export function JobDetailClient({
   jobId: string;
   initialJob?: JobDetailPayload | null;
 }) {
+  const { user } = useUser();
   const [job, setJob] = useState<JobDetailPayload | null>(initialJob);
   const [hasMasterResume, setHasMasterResume] = useState(false);
+  const canShowPersonalMatch = Boolean(user) && hasMasterResume;
+  const loginRedirectHref = `/login?redirect=${encodeURIComponent(`/jobs/${jobId}`)}`;
   const [loading, setLoading] = useState(!initialJob);
   const [notFound, setNotFound] = useState(false);
   const [copiedLink, setCopiedLink] = useState(false);
@@ -257,13 +261,27 @@ export function JobDetailClient({
                     </div>
 
                     <div className="flex sm:flex-col items-center sm:items-end gap-3 shrink-0">
-                      {hasMasterResume && typeof job.match_score === 'number' && (
+                      {canShowPersonalMatch && typeof job.match_score === 'number' ? (
                         <div className="px-3.5 py-2 rounded-2xl bg-[#0A1B5C]/5 border border-[#0A1B5C]/15 text-center">
                           <div className="text-lg font-black text-[#0A1B5C]">{job.match_score}%</div>
                           <div className="text-[10px] font-bold text-neutral-500 uppercase tracking-wider">
                             Profile Match
                           </div>
                         </div>
+                      ) : (
+                        <Link
+                          href={!user ? loginRedirectHref : '/jobs/resume'}
+                          className="px-3.5 py-2 rounded-2xl bg-[#0A1B5C]/5 hover:bg-[#0A1B5C]/10 border border-[#0A1B5C]/15 text-center transition-colors max-w-[210px]"
+                        >
+                          <div className="text-xs font-bold text-[#0A1B5C]">
+                            {!user ? 'Sign in for Match %' : 'Upload Resume for Match %'}
+                          </div>
+                          <div className="text-[11px] text-neutral-600 mt-0.5 leading-snug">
+                            {!user
+                              ? 'This score could be yours once you sign in and upload your resume'
+                              : 'Upload your resume to see your personalized score'}
+                          </div>
+                        </Link>
                       )}
 
                       {applyUrl ? (
@@ -309,11 +327,26 @@ export function JobDetailClient({
                   <div className="p-5 rounded-3xl bg-white border border-neutral-200/90 space-y-3 shadow-xs">
                     <span className="text-xs font-bold text-emerald-700 uppercase tracking-wider flex items-center gap-1.5">
                       <CheckCircle2 className="h-4 w-4 text-emerald-600" />
-                      Matched Competencies ({hasMasterResume ? (job.matching_skills?.length || 0) : 0})
+                      Matched Competencies{canShowPersonalMatch ? ` (${job.matching_skills?.length || 0})` : ''}
                     </span>
-                    {!hasMasterResume ? (
+                    {!canShowPersonalMatch ? (
                       <p className="text-xs text-neutral-500 font-medium">
-                        Upload your resume to see matching skills
+                        {!user ? (
+                          <>
+                            These competencies could be matched to your profile once you{' '}
+                            <Link href={loginRedirectHref} className="text-[#0A1B5C] font-semibold hover:underline">
+                              sign in
+                            </Link>{' '}
+                            and upload your resume.
+                          </>
+                        ) : (
+                          <>
+                            <Link href="/jobs/resume" className="text-[#0A1B5C] font-semibold hover:underline">
+                              Upload your resume
+                            </Link>{' '}
+                            to see matching competencies.
+                          </>
+                        )}
                       </p>
                     ) : job.matching_skills && job.matching_skills.length > 0 ? (
                       <div className="flex flex-wrap gap-1.5">
@@ -336,11 +369,25 @@ export function JobDetailClient({
                   <div className="p-5 rounded-3xl bg-white border border-neutral-200/90 space-y-3 shadow-xs">
                     <span className="text-xs font-bold text-amber-700 uppercase tracking-wider flex items-center gap-1.5">
                       <AlertTriangle className="h-4 w-4 text-amber-500" />
-                      Keywords Missing ({hasMasterResume ? (job.missing_skills?.length || 0) : 0})
+                      Keywords Missing{canShowPersonalMatch ? ` (${job.missing_skills?.length || 0})` : ''}
                     </span>
-                    {!hasMasterResume ? (
+                    {!canShowPersonalMatch ? (
                       <p className="text-xs text-neutral-500 font-medium">
-                        Upload your resume to see missing keywords
+                        {!user ? (
+                          <>
+                            <Link href={loginRedirectHref} className="text-[#0A1B5C] font-semibold hover:underline">
+                              Sign in
+                            </Link>{' '}
+                            and upload your resume to see missing keywords.
+                          </>
+                        ) : (
+                          <>
+                            <Link href="/jobs/resume" className="text-[#0A1B5C] font-semibold hover:underline">
+                              Upload your resume
+                            </Link>{' '}
+                            to see missing keywords.
+                          </>
+                        )}
                       </p>
                     ) : job.missing_skills && job.missing_skills.length > 0 ? (
                       <div className="flex flex-wrap gap-1.5">
@@ -362,7 +409,7 @@ export function JobDetailClient({
                 </div>
 
                 <div className="bg-white rounded-3xl border border-neutral-200/90 p-6 sm:p-8 shadow-xs space-y-6">
-                  {hasMasterResume && job.why_you_match && (
+                  {canShowPersonalMatch && job.why_you_match && (
                     <div className="p-4 rounded-2xl bg-[#0A1B5C]/[0.03] border border-[#0A1B5C]/10 space-y-1.5">
                       <div className="flex items-center gap-1.5 text-xs font-bold text-[#0A1B5C] uppercase tracking-wider">
                         <Sparkles className="h-3.5 w-3.5 text-[#4FD1C5]" />
