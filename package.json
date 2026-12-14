@@ -9,7 +9,7 @@
     "start": "next start",
     "lint": "eslint . --quiet",
     "typecheck": "tsc --noEmit",
-    "prod:local": "rm -rf .next && next build",
+    "prod:local": "(rm -rf .next/server .next/static .next/types .next/cache 2>/dev/null || true) && next build",
     "prepare": "husky install",
     "test": "NODE_OPTIONS=\"--experimental-vm-modules\" jest",
     "test:watch": "jest --watch",
