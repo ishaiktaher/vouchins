@@ -11,14 +11,7 @@ import {
   CheckCircle2,
   Building2,
   Users,
-  MapPin,
-  MessageSquare,
-  XCircle,
-  ThumbsUp,
   Briefcase,
-  ArrowRightCircle,
-  TrendingUp,
-  ShoppingCart,
   Home as HomeIcon,
   Star,
   User,
@@ -31,13 +24,10 @@ import {
   Scale,
   X,
   Check,
-  Car,
-  Award,
   Fingerprint,
   Mail,
   FileText,
-  GraduationCap,
-  Sparkles
+  GraduationCap
 } from "lucide-react";
 
 export default function Home() {
@@ -111,8 +101,8 @@ export default function Home() {
 
 
                 {/* Joined Badge */}
-                <div className="inline-flex items-center gap-2 px-3 py-1.5 sm:px-4 sm:py-2 rounded-full bg-white/5 border border-white/10 text-neutral-300 text-[11px] sm:text-xs md:text-sm font-semibold backdrop-blur-sm shadow-inner">
-                  <div className="flex -space-x-2 mr-0.5 shrink-0">
+                <div className="inline-flex items-center gap-2.5 px-3.5 py-1.5 rounded-full bg-white/[0.06] border border-white/15 text-slate-200 text-xs sm:text-[13px] font-medium">
+                  <div className="flex -space-x-2 shrink-0">
                     {[
                       "https://images.unsplash.com/photo-1573497019940-1c28c88b4f3e?auto=format&fit=crop&w=80&h=80&q=80",
                       "https://images.unsplash.com/photo-1531427186611-ecfd6d936c79?auto=format&fit=crop&w=80&h=80&q=80",
@@ -120,7 +110,7 @@ export default function Home() {
                     ].map((src, idx) => (
                       <div
                         key={idx}
-                        className="h-5 w-5 sm:h-6 sm:w-6 rounded-full border-2 border-[#020617] bg-neutral-800 overflow-hidden animate-in fade-in"
+                        className="h-5 w-5 sm:h-6 sm:w-6 rounded-full border-2 border-[#020617] bg-neutral-800 overflow-hidden"
                       >
                         <img
                           src={src}
@@ -130,8 +120,8 @@ export default function Home() {
                       </div>
                     ))}
                   </div>
-                  <span className="text-neutral-400 font-medium text-left">
-                    Membership strictly limited to <span className="text-white font-bold">vetted professionals</span>
+                  <span className="text-slate-300 text-left">
+                    Work-email verified <span className="text-white font-semibold">corporate community</span>
                   </span>
                 </div>
 
@@ -143,68 +133,35 @@ export default function Home() {
                   </span>
                 </h1>
 
-                {/* Subheadline */}
-                <p className="text-sm md:text-base text-slate-300 max-w-2xl font-normal leading-relaxed tracking-wide animate-fade-in">
-                  The private network engineered for verified corporate professionals. Discover curated <strong className="text-white font-semibold">Jobs with direct insider referrals</strong>, optimize applications in our <strong className="text-white font-semibold">Interactive Resume Studio</strong>, and level up with <strong className="text-white font-semibold">100% Free Skills Development</strong>. Connect with trusted peers for verified <strong className="text-white font-semibold">flatmate searching</strong>, high-signal <strong className="text-white font-semibold">recommendations</strong>, and safe <strong className="text-white font-semibold">peer-to-peer buying and selling</strong>.
+                {/* Clear, Scannable Subheadline */}
+                <p className="text-base sm:text-lg text-slate-200 max-w-xl font-normal leading-[1.65]">
+                  Get hired through insider referrals, tailor your resume with live ATS scoring, and find flatmates or buy and sell with verified peers - all in one place.
                 </p>
 
-                {/* 3 Core Pillars Highlight Pills */}
-                <div className="flex flex-wrap items-center justify-center lg:justify-start gap-2.5 pt-1">
-                  <Link
-                    href="/jobs"
-                    className="inline-flex items-center gap-1.5 px-3.5 py-1.5 rounded-full bg-white/5 hover:bg-white/10 border border-white/10 text-xs font-semibold text-slate-200 backdrop-blur-sm transition-all hover:border-[#4FD1C5]/40 hover:-translate-y-0.5"
-                  >
-                    <Briefcase className="h-3.5 w-3.5 text-[#4FD1C5]" />
-                    <span>Curated Jobs & Referrals</span>
-                  </Link>
-                  <Link
-                    href="/jobs/resume/studio"
-                    className="inline-flex items-center gap-1.5 px-3.5 py-1.5 rounded-full bg-white/5 hover:bg-white/10 border border-white/10 text-xs font-semibold text-slate-200 backdrop-blur-sm transition-all hover:border-[#4FD1C5]/40 hover:-translate-y-0.5"
-                  >
-                    <FileText className="h-3.5 w-3.5 text-[#4FD1C5]" />
-                    <span>ATS Resume Studio</span>
-                  </Link>
-                  <Link
-                    href="/skills-development"
-                    className="inline-flex items-center gap-1.5 px-3.5 py-1.5 rounded-full bg-white/5 hover:bg-white/10 border border-white/10 text-xs font-semibold text-slate-200 backdrop-blur-sm transition-all hover:border-[#4FD1C5]/40 hover:-translate-y-0.5"
-                  >
-                    <GraduationCap className="h-3.5 w-3.5 text-[#4FD1C5]" />
-                    <span>Free Skills Exchange</span>
-                  </Link>
-                </div>
-
                 {/* CTAs */}
-                <div className="flex flex-col sm:flex-row flex-wrap items-stretch sm:items-center justify-center lg:justify-start gap-3 sm:gap-3.5 pt-1 w-full sm:w-auto">
+                <div className="flex flex-col sm:flex-row items-stretch sm:items-center justify-center lg:justify-start gap-3 pt-1 w-full sm:w-auto">
                   <Link href="/signup" className="w-full sm:w-auto">
                     <Button
                       size="lg"
-                      className="w-full sm:w-auto bg-[#0A1B5C] hover:bg-[#0A1B5C]/90 text-white font-bold text-sm uppercase tracking-wider px-8 py-5 sm:py-6 rounded-2xl transition-all shadow-xl shadow-[#0A1B5C]/15 hover:-translate-y-0.5 border-none"
+                      className="w-full sm:w-auto bg-[#4FD1C5] hover:bg-[#4FD1C5]/90 text-[#020617] font-semibold text-sm px-7 py-5 sm:py-6 rounded-2xl transition-all shadow-xl shadow-[#4FD1C5]/20 border-none"
                     >
-                      Request Access
+                      Join as Verified Member
                     </Button>
                   </Link>
                   <Link href="/jobs" className="w-full sm:w-auto">
                     <Button
                       size="lg"
                       variant="outline"
-                      className="w-full sm:w-auto border-[#4FD1C5]/30 hover:bg-[#4FD1C5]/10 text-white font-bold text-sm uppercase tracking-wider px-7 py-5 sm:py-6 rounded-2xl backdrop-blur-sm hover:border-[#4FD1C5]/60 transition-all hover:-translate-y-0.5 bg-white/5"
+                      className="w-full sm:w-auto border-white/20 hover:bg-white/10 text-white font-semibold text-sm px-7 py-5 sm:py-6 rounded-2xl transition-all bg-white/[0.04]"
                     >
-                      <Briefcase className="mr-2 h-4 w-4 text-[#4FD1C5]" /> Explore Jobs & Studio
+                      <Briefcase className="mr-2 h-4 w-4 text-[#4FD1C5]" /> Explore Jobs
                     </Button>
                   </Link>
                 </div>
-
-                {/* <div className="inline-flex items-center px-4 py-2 rounded-full bg-[#4FD1C5]/10 border border-[#4FD1C5]/20 text-[#4FD1C5] text-xs font-semibold tracking-wide backdrop-blur-sm w-fit shadow-[0_0_15px_rgba(79,209,197,0.15)]">
-                  <span className="relative flex h-2 w-2 mr-2">
-                    <span className="animate-ping absolute inline-flex h-full w-full rounded-full bg-[#4FD1C5] opacity-75"></span>
-                    <span className="relative inline-flex rounded-full h-2 w-2 bg-[#4FD1C5]"></span>
-                  </span>
-                  The private enclave for verified professionals
-                </div> */}
               </div>
 
               {/* Right Column - Trust Graph & Floating Mockups */}
-              <div className="lg:col-span-6 relative w-full h-[450px] flex items-center justify-center">
+              <div className="lg:col-span-6 relative w-full h-[360px] sm:h-[440px] flex items-center justify-center">
 
                 {/* SVG connection structure */}
                 <div className="absolute inset-0 z-0 opacity-80 pointer-events-none">
@@ -392,99 +349,96 @@ export default function Home() {
         {/* ==================================================
             SECTION 3 — WHY NOW (LIGHT BACKGROUND COMPARISON)
             ================================================== */}
-        <section className="py-16 bg-[#020617] relative overflow-hidden border-b border-white/5">
-          {/* Subtle grid background */}
-          <div className="absolute inset-0 bg-[linear-gradient(to_right,#ffffff01_1px,transparent_1px),linear-gradient(to_bottom,#ffffff01_1px,transparent_1px)] bg-[size:3rem_3rem] pointer-events-none" />
-          <div className="absolute top-1/2 left-1/4 w-[400px] h-[400px] bg-[#4FD1C5]/5 rounded-full blur-[120px] pointer-events-none" />
+        <section className="py-20 sm:py-24 bg-[#020617] relative overflow-hidden border-b border-white/10">
+          <div className="absolute top-1/2 left-1/4 w-[380px] h-[380px] bg-[#4FD1C5]/[0.04] rounded-full blur-[120px] pointer-events-none" />
 
           <div className="container mx-auto px-6 max-w-6xl relative z-10">
-            <div className="grid grid-cols-1 lg:grid-cols-12 gap-12 items-center">
+            <div className="grid grid-cols-1 lg:grid-cols-12 gap-10 lg:gap-12 items-center">
 
-              {/* Left Side */}
+              {/* Left Side - Editorial Narrative */}
               <div className="lg:col-span-5 space-y-5 text-center lg:text-left flex flex-col items-center lg:items-start">
-                <div className="inline-flex items-center gap-1.5 px-3 py-1 rounded-full bg-white/5 border border-white/10 text-neutral-300 text-xs font-bold uppercase tracking-wider backdrop-blur-sm">
-                  Why Now
-                </div>
+                <span className="text-xs font-semibold uppercase tracking-[0.16em] text-[#4FD1C5]">
+                  By &amp; For Corporate Professionals
+                </span>
 
-                <h2 className="text-4xl md:text-5xl font-extrabold text-white tracking-tight leading-tight font-[family-name:var(--font-playfair)]">
+                <h2 className="text-3xl sm:text-4xl lg:text-[2.65rem] font-bold text-white tracking-[-0.02em] leading-[1.1] font-[family-name:var(--font-display)]">
                   AI is breaking<br />
-                  digital <span className="bg-gradient-to-r from-[#4FD1C5] to-[#26c6da] bg-clip-text text-transparent font-black">trust.</span>
+                  digital <span className="text-[#4FD1C5]">trust.</span>
                 </h2>
 
-                <div className="space-y-4">
-                  <p className="text-slate-400 leading-relaxed font-normal text-sm md:text-base">
-                    Public networks are noisy and compromised. Vouchins is a private sanctuary that actively prevents fraud, scams, and unsolicited outreach.
+                <div className="space-y-4 max-w-xl text-left">
+                  <p className="text-[15px] sm:text-base leading-[1.68] font-normal text-slate-200">
+                    AI fake profiles are eroding trust on open networks, making it harder for recruiters to find matched talent and for buyers and sellers to transact.
                   </p>
-                  <p className="text-slate-400 leading-relaxed font-normal text-sm md:text-base">
-                    By anchoring interactions to verified corporate identities, Vouchins provides an exclusive infrastructure that brings prestige and accountability back to professional networking.
+                  <p className="text-[15px] sm:text-base leading-[1.68] font-normal text-slate-300">
+                    Built by and for corporate professionals, Vouchins verifies members by work email so you can hire, find flatmates, or buy and sell cars and home items with peace of mind - and shape it with your feedback.
                   </p>
                 </div>
+
               </div>
 
-              {/* Right Side - Comparison Grid */}
-              <div className="lg:col-span-7 flex flex-col md:flex-row items-stretch justify-center gap-6 relative">
+              {/* Right Side - Architectural Split-Ledger Comparison */}
+              <div className="lg:col-span-7">
+                <div className="rounded-3xl border border-white/10 bg-[#070d1f] overflow-hidden grid grid-cols-1 md:grid-cols-2 shadow-[0_24px_60px_rgba(2,6,23,0.65)]">
 
-                {/* Problems Card */}
-                <div className="w-full bg-[#0d1527]/80 border border-red-500/10 rounded-3xl p-6 md:p-8 shadow-[0_0_30px_rgba(239,68,68,0.02)] space-y-6 flex flex-col justify-between hover:border-red-500/20 transition-all duration-300">
-                  <div>
-                    <div className="text-red-400 font-extrabold text-xs uppercase tracking-wider mb-4 flex items-center gap-1.5">
-                      <span className="h-1.5 w-1.5 rounded-full bg-red-500 animate-pulse"></span>
-                      Problem today
+                  {/* Open Networks Today */}
+                  <div className="p-6 sm:p-7 border-b md:border-b-0 md:border-r border-white/10 flex flex-col justify-between">
+                    <div>
+                      <div className="text-xs font-semibold uppercase tracking-[0.12em] text-rose-400/90 pb-4 mb-5 border-b border-white/5 flex items-center justify-between">
+                        <span>Problem today</span>
+                        <span className="text-[11px] font-medium normal-case tracking-normal text-slate-500">Open networks</span>
+                      </div>
+                      <ul className="space-y-4">
+                        {[
+                          { name: "AI-generated fake profiles", icon: User },
+                          { name: "Hard to find matched talent", icon: AlertTriangle },
+                          { name: "Risky buying & selling", icon: EyeOff },
+                          { name: "Eroding network trust", icon: ShieldAlert }
+                        ].map((item, idx) => (
+                          <li key={idx} className="flex items-center justify-between gap-3 py-1">
+                            <div className="flex items-center gap-3 min-w-0">
+                              <span className="h-8 w-8 rounded-lg bg-white/[0.03] border border-white/5 text-slate-400 flex items-center justify-center shrink-0">
+                                <item.icon className="h-4 w-4" />
+                              </span>
+                              <span className="text-sm font-normal text-slate-400">{item.name}</span>
+                            </div>
+                            <X className="h-4 w-4 text-rose-400/60 shrink-0" />
+                          </li>
+                        ))}
+                      </ul>
                     </div>
-                    <ul className="space-y-5">
-                      {[
-                        { name: "Fake Profiles", icon: User },
-                        { name: "Scams & Fraud", icon: AlertTriangle },
-                        { name: "Anonymous Listings", icon: EyeOff },
-                        { name: "No Accountability", icon: ShieldAlert }
-                      ].map((item, idx) => (
-                        <li key={idx} className="flex items-center justify-between py-0.5">
-                          <div className="flex items-center gap-3">
-                            <span className="h-8 w-8 rounded-full bg-red-500/10 text-red-400 flex items-center justify-center shrink-0">
-                              <item.icon className="h-4 w-4" />
-                            </span>
-                            <span className="text-[13px] font-semibold text-slate-300">{item.name}</span>
-                          </div>
-                          <X className="h-4 w-4 text-red-500/50 font-bold" />
-                        </li>
-                      ))}
-                    </ul>
                   </div>
-                </div>
 
-                {/* Arrow Connector */}
-                <div className="hidden md:flex shrink-0 h-10 w-10 items-center justify-center bg-[#09112E] border border-white/10 shadow-lg rounded-full z-10 text-neutral-400 self-center">
-                  <ArrowRight className="h-5 w-5 text-[#4FD1C5]" />
-                </div>
-
-                {/* Solutions Card */}
-                <div className="w-full bg-[#0d1527]/80 border border-emerald-500/10 rounded-3xl p-6 md:p-8 shadow-[0_0_30px_rgba(16,185,129,0.02)] space-y-6 flex flex-col justify-between hover:border-emerald-500/20 transition-all duration-300">
-                  <div>
-                    <div className="text-emerald-400 font-extrabold text-xs uppercase tracking-wider mb-4 flex items-center gap-1.5">
-                      <span className="h-1.5 w-1.5 rounded-full bg-emerald-500 animate-pulse"></span>
-                      With Vouchins
+                  {/* With Vouchins */}
+                  <div className="p-6 sm:p-7 bg-gradient-to-b from-[#0A1B5C]/35 to-[#070d1f] relative flex flex-col justify-between">
+                    <div className="absolute inset-x-0 top-0 h-[2px] bg-[#4FD1C5]" />
+                    <div>
+                      <div className="text-xs font-semibold uppercase tracking-[0.12em] text-[#4FD1C5] pb-4 mb-5 border-b border-white/10 flex items-center justify-between">
+                        <span>With Vouchins</span>
+                        <span className="text-[11px] font-medium normal-case tracking-normal text-slate-300">Work-email verified</span>
+                      </div>
+                      <ul className="space-y-4">
+                        {[
+                          { name: "Verified candidates & recruiters", icon: UserCheck },
+                          { name: "Quick flatmate, car & home deals", icon: HomeIcon },
+                          { name: "Like-minded corporate peers", icon: Handshake },
+                          { name: "Peace of mind & safety", icon: ShieldCheck }
+                        ].map((item, idx) => (
+                          <li key={idx} className="flex items-center justify-between gap-3 py-1">
+                            <div className="flex items-center gap-3 min-w-0">
+                              <span className="h-8 w-8 rounded-lg bg-[#4FD1C5]/10 border border-[#4FD1C5]/20 text-[#4FD1C5] flex items-center justify-center shrink-0">
+                                <item.icon className="h-4 w-4" />
+                              </span>
+                              <span className="text-sm font-medium text-white">{item.name}</span>
+                            </div>
+                            <Check className="h-4 w-4 text-[#4FD1C5] shrink-0" />
+                          </li>
+                        ))}
+                      </ul>
                     </div>
-                    <ul className="space-y-5">
-                      {[
-                        { name: "Work-Email Access Checks", icon: UserCheck },
-                        { name: "Higher-Context Interactions", icon: Handshake },
-                        { name: "Safer Exchange Practices", icon: ShieldCheck },
-                        { name: "Member Accountability", icon: Scale }
-                      ].map((item, idx) => (
-                        <li key={idx} className="flex items-center justify-between py-0.5">
-                          <div className="flex items-center gap-3">
-                            <span className="h-8 w-8 rounded-full bg-emerald-500/10 text-emerald-400 flex items-center justify-center shrink-0">
-                              <item.icon className="h-4 w-4" />
-                            </span>
-                            <span className="text-[13px] font-semibold text-slate-300">{item.name}</span>
-                          </div>
-                          <Check className="h-4 w-4 text-emerald-600 font-bold" />
-                        </li>
-                      ))}
-                    </ul>
                   </div>
-                </div>
 
+                </div>
               </div>
 
             </div>
@@ -492,147 +446,99 @@ export default function Home() {
         </section>
 
         {/* ==================================================
-            SECTION 4 — FEATURE BENTO GRID (LIGHT BG)
+            SECTION 4 - WHAT YOU CAN DO (ELEVATED GRID)
             ================================================== */}
-        <section className="py-16 bg-[#F8FAF9] border-t border-neutral-200/50" id="how-it-works">
-          <div className="container mx-auto px-6 max-w-6xl">
+        <section className="py-20 sm:py-24 bg-[#020617] text-white border-t border-white/10 relative overflow-hidden" id="how-it-works">
+          {/* Ambient Lighting Glows (matches Hero) */}
+          <div className="absolute top-0 right-[-10%] w-[55%] h-[55%] bg-[#4FD1C5]/10 rounded-full blur-[130px] pointer-events-none" />
+          <div className="absolute bottom-[10%] left-[-10%] w-[45%] h-[45%] bg-[#0A1B5C]/40 rounded-full blur-[150px] pointer-events-none" />
 
-            <div className="grid grid-cols-1 xl:grid-cols-12 gap-8 items-center">
+          {/* Tech Gridlines */}
+          <div className="absolute inset-0 bg-[linear-gradient(to_right,#ffffff03_1px,transparent_1px),linear-gradient(to_bottom,#ffffff03_1px,transparent_1px)] bg-[size:4rem_4rem] pointer-events-none" />
 
-              {/* Left Column - Header info */}
-              <div className="xl:col-span-3 space-y-4 text-center xl:text-left flex flex-col items-center xl:items-start">
-                <div className="inline-flex items-center gap-1.5 px-3 py-1 rounded-full bg-[#0A1B5C]/5 text-[#0A1B5C] text-xs font-bold uppercase tracking-wider">
-                  What you can do
-                </div>
-                <h2 className="text-3xl font-extrabold tracking-tight text-[#020617] leading-tight font-[family-name:var(--font-playfair)]">
-                  Everything you need.<br />
-                  In a <span className="text-[#0A1B5C] font-black">verified</span> network.
-                </h2>
-              </div>
+          <div className="container mx-auto px-6 max-w-6xl space-y-10 relative z-10">
 
-              {/* Right Column - Responsive grid instead of scroll */}
-              <div className="xl:col-span-9 w-full grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-4">
-
-                {/* Card 1: Jobs & Referrals */}
-                <Link
-                  href="/jobs"
-                  className="group w-full bg-white border border-neutral-200/60 hover:border-purple-300 rounded-2xl p-5 hover:shadow-lg hover:-translate-y-0.5 transition-all duration-300 flex flex-col items-center text-center space-y-3.5 relative overflow-hidden"
-                >
-                  <div className="absolute top-2.5 right-2.5 px-2 py-0.5 rounded-full bg-purple-50 text-[10px] font-bold text-purple-600 border border-purple-100 flex items-center gap-1">
-                    <Sparkles className="h-2.5 w-2.5" /> Direct Reqs
-                  </div>
-                  <div className="h-10 w-10 rounded-full bg-purple-100 text-purple-600 flex items-center justify-center shrink-0 group-hover:scale-105 transition-transform">
-                    <Briefcase className="h-5 w-5" />
-                  </div>
-                  <div className="space-y-1">
-                    <h3 className="text-xs md:text-sm font-extrabold text-[#0F172A] leading-snug group-hover:text-purple-600 transition-colors">
-                      Curated Jobs & Referrals
-                    </h3>
-                    <p className="text-[10.5px] md:text-xs text-neutral-500 font-light leading-relaxed">
-                      Access live ATS requisitions and connect directly with verified insiders for referrals at top tech firms.
-                    </p>
-                  </div>
-                </Link>
-
-                {/* Card 2: Resume Studio */}
-                <Link
-                  href="/jobs/resume/studio"
-                  className="group w-full bg-white border border-neutral-200/60 hover:border-[#4FD1C5]/50 rounded-2xl p-5 hover:shadow-lg hover:-translate-y-0.5 transition-all duration-300 flex flex-col items-center text-center space-y-3.5 relative overflow-hidden"
-                >
-                  <div className="absolute top-2.5 right-2.5 px-2 py-0.5 rounded-full bg-[#4FD1C5]/10 text-[10px] font-bold text-[#0D9488] border border-[#4FD1C5]/20 flex items-center gap-1">
-                    <Sparkles className="h-2.5 w-2.5" /> ATS Scored
-                  </div>
-                  <div className="h-10 w-10 rounded-full bg-[#4FD1C5]/15 text-[#0D9488] flex items-center justify-center shrink-0 group-hover:scale-105 transition-transform">
-                    <FileText className="h-5 w-5" />
-                  </div>
-                  <div className="space-y-1">
-                    <h3 className="text-xs md:text-sm font-extrabold text-[#0F172A] leading-snug group-hover:text-[#0D9488] transition-colors">
-                      Interactive Resume Studio
-                    </h3>
-                    <p className="text-[10.5px] md:text-xs text-neutral-500 font-light leading-relaxed">
-                      Score and optimize your resume in real time using the Google XYZ formula and live ATS benchmarks.
-                    </p>
-                  </div>
-                </Link>
-
-                {/* Card 3: Free Skills Development */}
-                <Link
-                  href="/skills-development"
-                  className="group w-full bg-white border border-neutral-200/60 hover:border-amber-300 rounded-2xl p-5 hover:shadow-lg hover:-translate-y-0.5 transition-all duration-300 flex flex-col items-center text-center space-y-3.5 relative overflow-hidden"
-                >
-                  <div className="absolute top-2.5 right-2.5 px-2 py-0.5 rounded-full bg-amber-50 text-[10px] font-bold text-amber-700 border border-amber-100 flex items-center gap-1">
-                    <Sparkles className="h-2.5 w-2.5" /> 100% Free
-                  </div>
-                  <div className="h-10 w-10 rounded-full bg-amber-100 text-amber-600 flex items-center justify-center shrink-0 group-hover:scale-105 transition-transform">
-                    <GraduationCap className="h-5 w-5" />
-                  </div>
-                  <div className="space-y-1">
-                    <h3 className="text-xs md:text-sm font-extrabold text-[#0F172A] leading-snug group-hover:text-amber-700 transition-colors">
-                      Free Skills Development
-                    </h3>
-                    <p className="text-[10.5px] md:text-xs text-neutral-500 font-light leading-relaxed">
-                      Exchange knowledge and learn in-demand tech skills through peer workshops and verified community courses.
-                    </p>
-                  </div>
-                </Link>
-
-                {/* Card 4: Buy & Sell Safely */}
-                <Link
-                  href="/corporate-marketplace"
-                  className="group w-full bg-white border border-neutral-200/60 hover:border-emerald-300 rounded-2xl p-5 hover:shadow-md hover:-translate-y-0.5 transition-all duration-300 flex flex-col items-center text-center space-y-3.5"
-                >
-                  <div className="h-10 w-10 rounded-full bg-emerald-100 text-emerald-600 flex items-center justify-center shrink-0 group-hover:scale-105 transition-transform">
-                    <ShoppingCart className="h-5 w-5" />
-                  </div>
-                  <div className="space-y-1">
-                    <h3 className="text-xs md:text-sm font-extrabold text-[#0F172A] leading-snug group-hover:text-emerald-700 transition-colors">
-                      Corporate Marketplace
-                    </h3>
-                    <p className="text-[10.5px] md:text-xs text-neutral-500 font-light leading-relaxed">
-                      Exchange vehicles, electronics, and assets safely in a high-trust network of corporate colleagues.
-                    </p>
-                  </div>
-                </Link>
-
-                {/* Card 5: Find Flatmates You Can Trust */}
-                <Link
-                  href="/flatmates-in-hyderabad"
-                  className="group w-full bg-white border border-neutral-200/60 hover:border-blue-300 rounded-2xl p-5 hover:shadow-md hover:-translate-y-0.5 transition-all duration-300 flex flex-col items-center text-center space-y-3.5"
-                >
-                  <div className="h-10 w-10 rounded-full bg-blue-100 text-blue-600 flex items-center justify-center shrink-0 group-hover:scale-105 transition-transform">
-                    <HomeIcon className="h-5 w-5" />
-                  </div>
-                  <div className="space-y-1">
-                    <h3 className="text-xs md:text-sm font-extrabold text-[#0F172A] leading-snug group-hover:text-blue-700 transition-colors">
-                      Premium Living Spaces
-                    </h3>
-                    <p className="text-[10.5px] md:text-xs text-neutral-500 font-light leading-relaxed">
-                      Find verified flatmates and premium rentals near corporate hubs without brokers or scams.
-                    </p>
-                  </div>
-                </Link>
-
-                {/* Card 6: Recommendations That Matter */}
-                <Link
-                  href="/trusted-recommendations"
-                  className="group w-full bg-white border border-neutral-200/60 hover:border-indigo-300 rounded-2xl p-5 hover:shadow-md hover:-translate-y-0.5 transition-all duration-300 flex flex-col items-center text-center space-y-3.5"
-                >
-                  <div className="h-10 w-10 rounded-full bg-indigo-100 text-indigo-600 flex items-center justify-center shrink-0 group-hover:scale-105 transition-transform">
-                    <Star className="h-5 w-5" />
-                  </div>
-                  <div className="space-y-1">
-                    <h3 className="text-xs md:text-sm font-extrabold text-[#0F172A] leading-snug group-hover:text-indigo-700 transition-colors">
-                      Vetted Recommendations
-                    </h3>
-                    <p className="text-[10.5px] md:text-xs text-neutral-500 font-light leading-relaxed">
-                      High-signal professional recommendations, doctor endorsements, and vendor reviews from verified peers.
-                    </p>
-                  </div>
-                </Link>
-
-              </div>
-
+            <div className="space-y-3 max-w-2xl">
+              <span className="inline-flex items-center px-3 py-1 rounded-full bg-[#4FD1C5]/10 border border-[#4FD1C5]/25 text-xs font-semibold uppercase tracking-[0.14em] text-[#4FD1C5]">
+                What you can do
+              </span>
+              <h2 className="text-3xl sm:text-4xl font-bold tracking-[-0.03em] text-white leading-[1.12] font-[family-name:var(--font-display)]">
+                Exclusive perks for Vouchins community members
+              </h2>
             </div>
+
+            <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-5">
+              {[
+                {
+                  title: "Jobs & Referrals",
+                  desc: "Browse verified job openings and message insiders at the company for a referral.",
+                  href: "/jobs",
+                  imageSrc: "/images/perks/jobs-briefcase.jpg",
+                  imageAlt: "Leather executive briefcase",
+                },
+                {
+                  title: "Resume Studio",
+                  desc: "Check your ATS score, spot missing keywords, and tailor your resume to any role.",
+                  href: "/jobs/resume/studio",
+                  imageSrc: "/images/perks/resume-document.jpg",
+                  imageAlt: "Printed resume and fountain pen",
+                },
+                {
+                  title: "Free Skills Courses",
+                  desc: "Learn practical tech and career skills for free through peer-led sessions.",
+                  href: "/skills-development",
+                  imageSrc: "/images/perks/skills-books.jpg",
+                  imageAlt: "Hardcover books and eyeglasses",
+                },
+                {
+                  title: "Peer Marketplace",
+                  desc: "Buy and sell cars, electronics, and household items directly with verified peers.",
+                  href: "/corporate-marketplace",
+                  imageSrc: "/images/perks/marketplace-item.jpg",
+                  imageAlt: "Silver laptop and leather price tag",
+                },
+                {
+                  title: "Flatmates & Rentals",
+                  desc: "Find verified flatmates and apartments near tech parks without broker spam.",
+                  href: "/flatmates-in-hyderabad",
+                  imageSrc: "/images/perks/flatmates-key.jpg",
+                  imageAlt: "Brass apartment key on leather keyring",
+                },
+                {
+                  title: "Peer Recommendations",
+                  desc: "Read trusted recommendations for doctors, movers, and local services.",
+                  href: "/trusted-recommendations",
+                  imageSrc: "/images/perks/recommendations-medal.jpg",
+                  imageAlt: "Gold star medal on navy ribbon",
+                },
+              ].map((item) => (
+                <Link
+                  key={item.title}
+                  href={item.href}
+                  className="group rounded-3xl bg-white border border-slate-200/90 p-6 sm:p-7 flex flex-col justify-between gap-6 shadow-[0_8px_28px_rgba(10,27,92,0.05)] hover:shadow-[0_18px_40px_rgba(10,27,92,0.11)] hover:border-[#0A1B5C]/25 hover:-translate-y-1 transition-all duration-300"
+                >
+                  <div className="flex items-center justify-between">
+                    <div className="h-14 w-14 flex items-center justify-center shrink-0 overflow-hidden group-hover:scale-105 transition-transform">
+                      <img
+                        src={item.imageSrc}
+                        alt={item.imageAlt}
+                        className="h-full w-full object-contain scale-[1.35] mix-blend-multiply"
+                      />
+                    </div>
+                    <ArrowRight className="h-4 w-4 text-slate-400 group-hover:text-[#0A1B5C] group-hover:translate-x-0.5 transition-all" />
+                  </div>
+                  <div className="space-y-2">
+                    <h3 className="text-[17px] font-semibold tracking-[-0.02em] text-slate-950 font-[family-name:var(--font-display)]">
+                      {item.title}
+                    </h3>
+                    <p className="text-sm text-slate-600 font-normal leading-[1.6]">
+                      {item.desc}
+                    </p>
+                  </div>
+                </Link>
+              ))}
+            </div>
+
           </div>
         </section>
 
@@ -646,9 +552,9 @@ export default function Home() {
               <div className="inline-flex items-center gap-1.5 px-3 py-1 rounded-full bg-white/5 border border-white/10 text-neutral-300 text-xs font-bold uppercase tracking-wider backdrop-blur-sm">
                 Why Corporate Email
               </div>
-              <h2 className="text-3xl md:text-4xl font-extrabold text-white tracking-tight leading-tight">
+              <h2 className="text-3xl md:text-4xl font-bold text-white tracking-[-0.02em] leading-[1.12] font-[family-name:var(--font-display)]">
                 Not just an email check.<br />
-                <span className="bg-gradient-to-r from-[#4FD1C5] to-[#26c6da] bg-clip-text text-transparent font-black">Inherited trust.</span>
+                <span className="bg-gradient-to-r from-[#4FD1C5] to-[#26c6da] bg-clip-text text-transparent">Inherited trust.</span>
               </h2>
             </div>
 
@@ -718,11 +624,11 @@ export default function Home() {
                   <div className="inline-flex items-center gap-1.5 px-3 py-1 rounded-full bg-[#4FD1C5]/10 border border-[#4FD1C5]/20 text-[#4FD1C5] text-xs font-bold uppercase tracking-wider">
                     <ShieldCheck className="h-3.5 w-3.5" /> 100% Private & Confidential
                   </div>
-                  <h2 className="text-3xl md:text-4xl font-extrabold tracking-tight leading-tight">
+                  <h2 className="text-3xl md:text-4xl font-bold tracking-[-0.02em] leading-[1.12] font-[family-name:var(--font-display)]">
                     Discreet Verification.<br />
                     Total Privacy.
                   </h2>
-                  <p className="text-neutral-400 font-light text-sm md:text-base leading-relaxed">
+                  <p className="text-slate-200 font-normal text-sm md:text-base leading-[1.68]">
                     Vouchins is engineered for complete professional privacy. Your corporate email is only used once to confirm your workplace domain. Verification is entirely discreet, confidential, and invisible to others.
                   </p>
                 </div>
@@ -733,8 +639,8 @@ export default function Home() {
                     <div className="h-8 w-8 rounded-lg bg-[#4FD1C5]/10 text-[#4FD1C5] flex items-center justify-center">
                       <Shield className="h-4.5 w-4.5" />
                     </div>
-                    <h3 className="font-extrabold text-sm text-white">Firewall-Compliant Mail</h3>
-                    <p className="text-xs text-neutral-400 leading-relaxed font-light">
+                    <h3 className="font-semibold text-[15px] text-white">Firewall-Compliant Mail</h3>
+                    <p className="text-[13px] text-slate-300 leading-[1.6] font-normal">
                       Emails are sent via SPF, DKIM, and DMARC compliance standards. Our OTP codes are fully compliant with corporate spam gateways and land safely without raising internal flags.
                     </p>
                   </div>
@@ -743,8 +649,8 @@ export default function Home() {
                     <div className="h-8 w-8 rounded-lg bg-[#4FD1C5]/10 text-[#4FD1C5] flex items-center justify-center">
                       <Users className="h-4.5 w-4.5" />
                     </div>
-                    <h3 className="font-extrabold text-sm text-white">Zero IT or System Logs</h3>
-                    <p className="text-xs text-neutral-400 leading-relaxed font-light">
+                    <h3 className="font-semibold text-[15px] text-white">Zero IT or System Logs</h3>
+                    <p className="text-[13px] text-slate-300 leading-[1.6] font-normal">
                       Verification operates strictly outside your company&apos;s IT infrastructure. Vouchins has no access to your Active Directory, single sign-on (SSO), Slack, or HR databases. No system logs are generated.
                     </p>
                   </div>
@@ -753,8 +659,8 @@ export default function Home() {
                     <div className="h-8 w-8 rounded-lg bg-[#4FD1C5]/10 text-[#4FD1C5] flex items-center justify-center">
                       <EyeOff className="h-4.5 w-4.5" />
                     </div>
-                    <h3 className="font-extrabold text-sm text-white">100% Blind Anonymity</h3>
-                    <p className="text-xs text-neutral-400 leading-relaxed font-light">
+                    <h3 className="font-semibold text-[15px] text-white">100% Blind Anonymity</h3>
+                    <p className="text-[13px] text-slate-300 leading-[1.6] font-normal">
                       Your corporate email address is encrypted and hashed. It is never stored in plaintext and is never displayed on your profile or posts. You control your visibility.
                     </p>
                   </div>
@@ -763,8 +669,8 @@ export default function Home() {
                     <div className="h-8 w-8 rounded-lg bg-[#4FD1C5]/10 text-[#4FD1C5] flex items-center justify-center">
                       <Scale className="h-4.5 w-4.5" />
                     </div>
-                    <h3 className="font-extrabold text-sm text-white">No Spam or Work Inbox Contact</h3>
-                    <p className="text-xs text-neutral-400 leading-relaxed font-light">
+                    <h3 className="font-semibold text-[15px] text-white">No Spam or Work Inbox Contact</h3>
+                    <p className="text-[13px] text-slate-300 leading-[1.6] font-normal">
                       Your work email is only used once to verify your domain. We will never send marketing newsletters, social updates, or notifications to your corporate inbox.
                     </p>
                   </div>
@@ -787,7 +693,7 @@ export default function Home() {
               <div className="inline-flex items-center gap-1.5 px-3 py-1 rounded bg-white/5 text-[#4FD1C5] text-xs font-bold uppercase tracking-wider">
                 Live in the community
               </div>
-              <h2 className="text-3xl md:text-4xl font-extrabold tracking-tight">
+              <h2 className="text-3xl md:text-4xl font-bold tracking-[-0.02em] leading-[1.12] font-[family-name:var(--font-display)]">
                 Real people.<br />
                 Real interactions.
               </h2>
@@ -891,10 +797,10 @@ export default function Home() {
                 <div className="inline-flex items-center gap-1.5 px-3 py-1 rounded-full bg-[#0A1B5C]/5 text-[#0A1B5C] text-xs font-bold uppercase tracking-wider">
                   For Recruiters & Companies
                 </div>
-                <h2 className="text-4xl md:text-5xl font-extrabold tracking-tight text-[#020617] leading-tight">
+                <h2 className="text-4xl md:text-5xl font-bold tracking-[-0.02em] text-[#020617] leading-[1.1] font-[family-name:var(--font-display)]">
                   Hire from a pool that&apos;s already verified.
                 </h2>
-                <p className="text-slate-600 font-light text-sm md:text-base leading-relaxed max-w-2xl">
+                <p className="text-slate-700 font-normal text-base leading-[1.68] max-w-2xl">
                   Vouchins confirms access to a supported corporate email at verification time.
                   Recruiters can use that signal alongside profiles and peer context, while still
                   conducting their normal candidate, employment, and background checks.
@@ -995,11 +901,11 @@ export default function Home() {
 
             {/* Left Content info */}
             <div className="space-y-4 max-w-xl">
-              <h2 className="text-4xl md:text-5xl font-extrabold tracking-tight text-white leading-tight">
+              <h2 className="text-4xl md:text-5xl font-bold tracking-[-0.02em] text-white leading-[1.1] font-[family-name:var(--font-display)]">
                 Join the <span className="text-[#4FD1C5]">verified</span><br />
                 professional network.
               </h2>
-              <p className="text-neutral-300 font-light text-sm md:text-base leading-relaxed">
+              <p className="text-slate-300 font-normal text-sm md:text-base leading-relaxed">
                 Be part of a trusted community built for careers, opportunities, and real connections.
               </p>
             </div>

@@ -8,9 +8,18 @@ import { UserProvider } from "@/components/user-provider";
 
 import "./globals.css";
 import type { Metadata } from "next";
-import { Inter, Playfair_Display } from "next/font/google";
+import { Playfair_Display, Geist, Sora } from "next/font/google";
 
-const inter = Inter({ subsets: ["latin"] });
+const geist = Geist({
+  subsets: ["latin"],
+  weight: ["400", "500", "600", "700"],
+  variable: "--font-sans",
+});
+const sora = Sora({
+  subsets: ["latin"],
+  weight: ["600", "700"],
+  variable: "--font-display",
+});
 const playfair = Playfair_Display({ 
   subsets: ["latin"],
   variable: "--font-playfair"
@@ -92,7 +101,7 @@ export default function RootLayout({
         />
       </head>
       <PHProvider>
-        <body className={`${inter.className} ${playfair.variable}`}>
+        <body className={`${geist.className} ${geist.variable} ${sora.variable} ${playfair.variable}`}>
           <UserProvider skipInitialFetchOnFeed>
             <PWARegister />
             <RecoveryRedirect />

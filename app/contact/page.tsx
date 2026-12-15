@@ -261,7 +261,8 @@ export default function ContactPage() {
                       href="https://www.linkedin.com/company/vouchins"
                       target="_blank"
                       rel="noopener noreferrer"
-                      className="p-2.5 bg-neutral-50 text-neutral-600 hover:bg-[#0A66C2] hover:text-white rounded-full transition-all"
+                      aria-label="Vouchins on LinkedIn"
+                      className="p-2.5 bg-[#0A66C2] text-white hover:opacity-90 hover:-translate-y-0.5 rounded-full transition-all shadow-xs"
                     >
                       <Linkedin className="h-5 w-5" />
                     </a>
@@ -269,7 +270,8 @@ export default function ContactPage() {
                       href="https://www.instagram.com/vouchins"
                       target="_blank"
                       rel="noopener noreferrer"
-                      className="p-2.5 bg-neutral-50 text-neutral-600 hover:bg-[#E1306C] hover:text-white rounded-full transition-all"
+                      aria-label="Vouchins on Instagram"
+                      className="p-2.5 bg-[#E1306C] text-white hover:opacity-90 hover:-translate-y-0.5 rounded-full transition-all shadow-xs"
                     >
                       <Instagram className="h-5 w-5" />
                     </a>
@@ -277,7 +279,8 @@ export default function ContactPage() {
                       href="https://www.x.com/vouchins"
                       target="_blank"
                       rel="noopener noreferrer"
-                      className="p-2.5 bg-neutral-50 text-neutral-600 hover:bg-black hover:text-white rounded-full transition-all"
+                      aria-label="Vouchins on X"
+                      className="p-2.5 bg-black text-white hover:opacity-85 hover:-translate-y-0.5 rounded-full transition-all shadow-xs"
                     >
                       <Twitter className="h-5 w-5" />
                     </a>
@@ -285,7 +288,8 @@ export default function ContactPage() {
                       href="https://www.facebook.com/vouchins/"
                       target="_blank"
                       rel="noopener noreferrer"
-                      className="p-2.5 bg-neutral-50 text-neutral-600 hover:bg-[#1877F2] hover:text-white rounded-full transition-all"
+                      aria-label="Vouchins on Facebook"
+                      className="p-2.5 bg-[#1877F2] text-white hover:opacity-90 hover:-translate-y-0.5 rounded-full transition-all shadow-xs"
                     >
                       <Facebook className="h-5 w-5" />
                     </a>
