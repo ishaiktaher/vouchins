@@ -9,6 +9,7 @@ import {
   ExternalLink,
   Trash2,
   Eye,
+  Pencil,
   CheckCircle2,
   XCircle,
   Building2,
@@ -129,6 +130,21 @@ export function JobsTab({ onRefresh, loading: parentLoading }: JobsTabProps) {
 
   // Dialog State
   const [inspectJob, setInspectJob] = useState<AdminJob | null>(null);
+  const [editingJob, setEditingJob] = useState<AdminJob | null>(null);
+  const [isSavingEdit, setIsSavingEdit] = useState(false);
+  const [editForm, setEditForm] = useState({
+    title: "",
+    company_name: "",
+    location: "",
+    category: "Engineering",
+    experience_level: "mid",
+    job_type: "full-time",
+    salary_range: "",
+    external_apply_url: "",
+    description: "",
+    requirements: "",
+    is_active: true,
+  });
   const [jobToDelete, setJobToDelete] = useState<AdminJob | null>(null);
   const [isDeleting, setIsDeleting] = useState(false);
   const [hasCopiedUrl, setHasCopiedUrl] = useState(false);
@@ -255,6 +271,82 @@ export function JobsTab({ onRefresh, loading: parentLoading }: JobsTabProps) {
   useEffect(() => {
     fetchJobs();
   }, [fetchJobs]);
+
+  const openEditJob = (job: AdminJob) => {
+    setEditForm({
+      title: job.title || "",
+      company_name: job.company_name || "",
+      location: job.location || "",
+      category: job.category || "Engineering",
+      experience_level: (job.experience_level || "mid").toLowerCase(),
+      job_type: (job.job_type || "full-time").toLowerCase(),
+      salary_range: job.salary_range || "",
+      external_apply_url: job.external_apply_url || "",
+      description: job.description || "",
+      requirements: job.requirements || "",
+      is_active: Boolean(job.is_active),
+    });
+    setEditingJob(job);
+  };
+
+  const handleSaveEdit = async () => {
+    if (!editingJob) return;
+    if (!editForm.title.trim() || !editForm.company_name.trim() || !editForm.location.trim()) {
+      toast.error("Title, company name, and location are required.");
+      return;
+    }
+
+    setIsSavingEdit(true);
+    try {
+      const res = await fetch("/api/admin/jobs", {
+        method: "PATCH",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({
+          id: editingJob.id,
+          title: editForm.title.trim(),
+          company_name: editForm.company_name.trim(),
+          location: editForm.location.trim(),
+          category: editForm.category,
+          experience_level: editForm.experience_level,
+          job_type: editForm.job_type,
+          salary_range: editForm.salary_range.trim(),
+          external_apply_url: editForm.external_apply_url.trim(),
+          description: editForm.description.trim(),
+          requirements: editForm.requirements.trim(),
+          is_active: editForm.is_active,
+        }),
+      });
+      const data = await res.json();
+      if (!res.ok) throw new Error(data.error || "Failed to update job");
+
+      const updatedJob: AdminJob = data.job || {
+        ...editingJob,
+        ...editForm,
+      };
+      const statusChanged = Boolean(editingJob.is_active) !== Boolean(updatedJob.is_active);
+
+      setJobs((prev) =>
+        prev.map((j) => (j.id === editingJob.id ? { ...j, ...updatedJob } : j))
+      );
+      if (inspectJob && inspectJob.id === editingJob.id) {
+        setInspectJob({ ...inspectJob, ...updatedJob });
+      }
+      if (statusChanged) {
+        setStats((prev) => ({
+          ...prev,
+          activeJobs: updatedJob.is_active ? prev.activeJobs + 1 : Math.max(0, prev.activeJobs - 1),
+          inactiveJobs: updatedJob.is_active ? Math.max(0, prev.inactiveJobs - 1) : prev.inactiveJobs + 1,
+        }));
+      }
+      toast.success("Job updated successfully");
+      setEditingJob(null);
+      if (onRefresh) onRefresh();
+    } catch (err: any) {
+      toast.error(err.message || "Error updating job");
+    } finally {
+      setIsSavingEdit(false);
+    }
+  };
 
   const handleToggleJobStatus = async (job: AdminJob) => {
     const nextStatus = !job.is_active;
@@ -1118,6 +1210,17 @@ export function JobsTab({ onRefresh, loading: parentLoading }: JobsTabProps) {
                             <Eye className="h-3.5 w-3.5" />
                           </Button>
 
+                          <Button
+                            onClick={() => openEditJob(job)}
+                            variant="ghost"
+                            size="sm"
+                            className="h-7 w-7 p-0 text-neutral-500 hover:text-[#0A1B5C] hover:bg-neutral-100 rounded-lg"
+                            title="Edit Job"
+                            aria-label="Edit Job"
+                          >
+                            <Pencil className="h-3.5 w-3.5" />
+                          </Button>
+
                           {job.external_apply_url && (
                             <a
                               href={job.external_apply_url}
@@ -1342,6 +1445,19 @@ export function JobsTab({ onRefresh, loading: parentLoading }: JobsTabProps) {
                 <div className="flex items-center gap-2">
                   <Button
                     onClick={() => {
+                      const target = inspectJob;
+                      setInspectJob(null);
+                      openEditJob(target);
+                    }}
+                    variant="outline"
+                    size="sm"
+                    className="text-xs font-semibold border-neutral-300 text-[#0A1B5C] hover:bg-neutral-50"
+                  >
+                    <Pencil className="h-3.5 w-3.5 mr-1.5" />
+                    Edit Job
+                  </Button>
+                  <Button
+                    onClick={() => {
                       setJobToDelete(inspectJob);
                       setInspectJob(null);
                     }}
@@ -1361,6 +1477,177 @@ export function JobsTab({ onRefresh, loading: parentLoading }: JobsTabProps) {
               </DialogFooter>
             </>
           )}
+        </DialogContent>
+      </Dialog>
+
+      {/* Edit Job Dialog */}
+      <Dialog open={!!editingJob} onOpenChange={(open) => !open && !isSavingEdit && setEditingJob(null)}>
+        <DialogContent className="max-w-2xl max-h-[88vh] flex flex-col p-6">
+          <DialogHeader className="shrink-0 border-b border-neutral-100 pb-4">
+            <DialogTitle className="text-base font-semibold tracking-tight text-neutral-950 flex items-center gap-2">
+              <Pencil className="h-4 w-4 text-[#0A1B5C]" />
+              Edit Job
+            </DialogTitle>
+            <DialogDescription className="text-xs text-neutral-600">
+              Update job details and save changes directly to the live jobs list.
+            </DialogDescription>
+          </DialogHeader>
+
+          <div className="flex-1 overflow-y-auto py-4 space-y-4 pr-1">
+            <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
+              <div className="space-y-1.5 sm:col-span-2">
+                <label className="text-xs font-semibold text-neutral-700">Job Title *</label>
+                <Input
+                  value={editForm.title}
+                  onChange={(e) => setEditForm((prev) => ({ ...prev, title: e.target.value }))}
+                  placeholder="e.g. Senior Software Engineer"
+                  className="text-sm"
+                />
+              </div>
+
+              <div className="space-y-1.5">
+                <label className="text-xs font-semibold text-neutral-700">Company Name *</label>
+                <Input
+                  value={editForm.company_name}
+                  onChange={(e) => setEditForm((prev) => ({ ...prev, company_name: e.target.value }))}
+                  placeholder="e.g. Microsoft"
+                  className="text-sm"
+                />
+              </div>
+
+              <div className="space-y-1.5">
+                <label className="text-xs font-semibold text-neutral-700">Location *</label>
+                <Input
+                  value={editForm.location}
+                  onChange={(e) => setEditForm((prev) => ({ ...prev, location: e.target.value }))}
+                  placeholder="e.g. Hyderabad, India"
+                  className="text-sm"
+                />
+              </div>
+
+              <div className="space-y-1.5">
+                <label className="text-xs font-semibold text-neutral-700">Category</label>
+                <select
+                  value={editForm.category}
+                  onChange={(e) => setEditForm((prev) => ({ ...prev, category: e.target.value }))}
+                  className="w-full h-10 rounded-md border border-neutral-200 bg-white px-3 text-sm text-neutral-900 focus:outline-none focus:ring-2 focus:ring-[#0A1B5C]/20"
+                >
+                  {CATEGORIES.filter((c) => c !== "All").map((cat) => (
+                    <option key={cat} value={cat}>
+                      {cat}
+                    </option>
+                  ))}
+                  {!CATEGORIES.includes(editForm.category) && editForm.category && (
+                    <option value={editForm.category}>{editForm.category}</option>
+                  )}
+                </select>
+              </div>
+
+              <div className="space-y-1.5">
+                <label className="text-xs font-semibold text-neutral-700">Experience Level</label>
+                <select
+                  value={editForm.experience_level}
+                  onChange={(e) => setEditForm((prev) => ({ ...prev, experience_level: e.target.value }))}
+                  className="w-full h-10 rounded-md border border-neutral-200 bg-white px-3 text-sm text-neutral-900 focus:outline-none focus:ring-2 focus:ring-[#0A1B5C]/20"
+                >
+                  <option value="entry">Entry</option>
+                  <option value="mid">Mid</option>
+                  <option value="senior">Senior</option>
+                  <option value="lead/director">Lead / Director</option>
+                </select>
+              </div>
+
+              <div className="space-y-1.5">
+                <label className="text-xs font-semibold text-neutral-700">Job Type</label>
+                <select
+                  value={editForm.job_type}
+                  onChange={(e) => setEditForm((prev) => ({ ...prev, job_type: e.target.value }))}
+                  className="w-full h-10 rounded-md border border-neutral-200 bg-white px-3 text-sm text-neutral-900 focus:outline-none focus:ring-2 focus:ring-[#0A1B5C]/20"
+                >
+                  <option value="full-time">Full-time</option>
+                  <option value="part-time">Part-time</option>
+                  <option value="contract">Contract</option>
+                  <option value="internship">Internship</option>
+                </select>
+              </div>
+
+              <div className="space-y-1.5">
+                <label className="text-xs font-semibold text-neutral-700">Salary Range</label>
+                <Input
+                  value={editForm.salary_range}
+                  onChange={(e) => setEditForm((prev) => ({ ...prev, salary_range: e.target.value }))}
+                  placeholder="e.g. ₹18L - ₹28L / yr"
+                  className="text-sm"
+                />
+              </div>
+
+              <div className="space-y-1.5 sm:col-span-2">
+                <label className="text-xs font-semibold text-neutral-700">External Apply URL</label>
+                <Input
+                  value={editForm.external_apply_url}
+                  onChange={(e) => setEditForm((prev) => ({ ...prev, external_apply_url: e.target.value }))}
+                  placeholder="https://careers.company.com/..."
+                  className="text-sm"
+                />
+              </div>
+
+              <div className="space-y-1.5 sm:col-span-2">
+                <label className="text-xs font-semibold text-neutral-700">Description</label>
+                <textarea
+                  value={editForm.description}
+                  onChange={(e) => setEditForm((prev) => ({ ...prev, description: e.target.value }))}
+                  rows={5}
+                  className="w-full rounded-md border border-neutral-200 bg-white px-3 py-2 text-sm text-neutral-900 leading-relaxed focus:outline-none focus:ring-2 focus:ring-[#0A1B5C]/20"
+                  placeholder="Role description..."
+                />
+              </div>
+
+              <div className="space-y-1.5 sm:col-span-2">
+                <label className="text-xs font-semibold text-neutral-700">Requirements</label>
+                <textarea
+                  value={editForm.requirements}
+                  onChange={(e) => setEditForm((prev) => ({ ...prev, requirements: e.target.value }))}
+                  rows={4}
+                  className="w-full rounded-md border border-neutral-200 bg-white px-3 py-2 text-sm text-neutral-900 leading-relaxed focus:outline-none focus:ring-2 focus:ring-[#0A1B5C]/20"
+                  placeholder="Required skills and qualifications..."
+                />
+              </div>
+
+              <label className="flex items-center gap-2 sm:col-span-2 cursor-pointer pt-1">
+                <Checkbox
+                  checked={editForm.is_active}
+                  onCheckedChange={(checked) =>
+                    setEditForm((prev) => ({ ...prev, is_active: Boolean(checked) }))
+                  }
+                />
+                <span className="text-xs font-semibold text-neutral-700">
+                  Active (visible on Vouchins Jobs)
+                </span>
+              </label>
+            </div>
+          </div>
+
+          <DialogFooter className="shrink-0 pt-3 border-t border-neutral-100 flex items-center justify-end gap-2">
+            <Button
+              type="button"
+              variant="outline"
+              size="sm"
+              disabled={isSavingEdit}
+              onClick={() => setEditingJob(null)}
+              className="text-xs font-semibold border-neutral-300"
+            >
+              Cancel
+            </Button>
+            <Button
+              type="button"
+              size="sm"
+              disabled={isSavingEdit}
+              onClick={handleSaveEdit}
+              className="bg-[#0A1B5C] hover:bg-[#11287e] text-white text-xs font-semibold px-4 rounded-xl"
+            >
+              {isSavingEdit ? "Saving..." : "Save Changes"}
+            </Button>
+          </DialogFooter>
         </DialogContent>
       </Dialog>
 

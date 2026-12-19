@@ -127,7 +127,20 @@ export async function PATCH(req: Request) {
     if (auth.response) return auth.response;
 
     const body = await req.json().catch(() => ({}));
-    const { id, is_active, title, location, category, experience_level, job_type } = body;
+    const {
+      id,
+      is_active,
+      title,
+      company_name,
+      location,
+      category,
+      experience_level,
+      job_type,
+      salary_range,
+      external_apply_url,
+      description,
+      requirements,
+    } = body;
 
     if (!id) {
       return NextResponse.json({ error: 'Job ID is required' }, { status: 400 });
@@ -139,6 +152,7 @@ export async function PATCH(req: Request) {
 
     if (typeof is_active === 'boolean') updates.is_active = is_active;
     if (typeof title === 'string' && title.trim()) updates.title = title.trim();
+    if (typeof company_name === 'string' && company_name.trim()) updates.company_name = company_name.trim();
     if (typeof location === 'string' && location.trim()) updates.location = location.trim();
     if (typeof category === 'string' && category.trim()) updates.category = category.trim();
     if (typeof experience_level === 'string' && experience_level.trim()) {
@@ -146,6 +160,24 @@ export async function PATCH(req: Request) {
     }
     if (typeof job_type === 'string' && job_type.trim()) {
       updates.job_type = job_type.toLowerCase().trim();
+    }
+    if (typeof salary_range === 'string') {
+      updates.salary_range = salary_range.trim() || null;
+    } else if (salary_range === null) {
+      updates.salary_range = null;
+    }
+    if (typeof external_apply_url === 'string') {
+      updates.external_apply_url = external_apply_url.trim() || null;
+    } else if (external_apply_url === null) {
+      updates.external_apply_url = null;
+    }
+    if (typeof description === 'string') {
+      updates.description = description.trim();
+    }
+    if (typeof requirements === 'string') {
+      updates.requirements = requirements.trim() || null;
+    } else if (requirements === null) {
+      updates.requirements = null;
     }
 
     const { data, error } = await supabaseAdmin
