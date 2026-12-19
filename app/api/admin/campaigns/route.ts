@@ -5,7 +5,7 @@ import { getTargetNotificationEmail } from "@/lib/email-notifications";
 import { getMarketingPrincipal } from "@/lib/marketing/auth";
 import { supabaseAdmin } from "@/lib/supabase/admin";
 import { campaignEmailFooter, emailPreferenceUrls, getUnsubscribedCampaignEmails, normalizeCampaignEmail } from "@/lib/marketing/email-preferences";
-import { parseCampaignEmailList, resolveCampaignSenderEmail } from "@/lib/marketing/campaign-email-options";
+import { formatCampaignSenderFrom, parseCampaignEmailList, resolveCampaignSenderEmail } from "@/lib/marketing/campaign-email-options";
 export async function GET() {
   try {
     const principal = await getMarketingPrincipal();
@@ -372,7 +372,7 @@ export async function POST(req: Request) {
           const ccForRecipient = parsedCc.emails.filter((email) => email !== normalizedTarget);
           const bccForRecipient = parsedBcc.emails.filter((email) => email !== normalizedTarget);
           await transporter.sendMail({
-            from: `Vouchins <${resolvedFromEmail}>`,
+            from: formatCampaignSenderFrom(resolvedFromEmail),
             to: targetEmail,
             ...(ccForRecipient.length > 0 ? { cc: ccForRecipient } : {}),
             ...(bccForRecipient.length > 0 ? { bcc: bccForRecipient } : {}),

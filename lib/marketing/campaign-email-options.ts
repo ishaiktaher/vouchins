@@ -1,16 +1,26 @@
 export const CAMPAIGN_SENDER_EMAILS = [
-  { email: "connect@vouchins.com", label: "connect@vouchins.com (Default)" },
-  { email: "taher@vouchins.com", label: "taher@vouchins.com" },
-  { email: "ashwaq@vouchins.com", label: "ashwaq@vouchins.com" },
+  { email: "connect@vouchins.com", name: "Vouchins", label: "connect@vouchins.com (Default)" },
+  { email: "taher@vouchins.com", name: "Shaik Taher", label: "Shaik Taher <taher@vouchins.com>" },
+  { email: "ashwaq@vouchins.com", name: "Ashwaq Ahmed", label: "Ashwaq Ahmed <ashwaq@vouchins.com>" },
 ] as const;
 
 export const DEFAULT_CAMPAIGN_SENDER_EMAIL = "connect@vouchins.com";
+
+const SENDER_NAME_MAP = new Map<string, string>(
+  CAMPAIGN_SENDER_EMAILS.map((entry) => [entry.email, entry.name])
+);
 
 const ALLOWED_SENDER_SET = new Set<string>(
   CAMPAIGN_SENDER_EMAILS.map((entry) => entry.email)
 );
 
 const SIMPLE_EMAIL_REGEX = /^[^\s@]+@[^\s@]+\.[^\s@]+$/;
+
+export function formatCampaignSenderFrom(email?: string | null): string {
+  const resolved = resolveCampaignSenderEmail(email);
+  const name = SENDER_NAME_MAP.get(resolved) || "Vouchins";
+  return `${name} <${resolved}>`;
+}
 
 export function isAllowedCampaignSender(email?: string | null): boolean {
   if (!email) return false;

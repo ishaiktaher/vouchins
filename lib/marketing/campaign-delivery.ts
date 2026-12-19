@@ -2,7 +2,7 @@ import { supabaseAdmin } from "@/lib/supabase/admin";
 import { transporter } from "@/lib/email";
 import { getTargetNotificationEmail } from "@/lib/email-notifications";
 import { campaignEmailFooter, emailPreferenceUrls, getUnsubscribedCampaignEmails, normalizeCampaignEmail } from "@/lib/marketing/email-preferences";
-import { parseCampaignEmailList, resolveCampaignSenderEmail } from "@/lib/marketing/campaign-email-options";
+import { formatCampaignSenderFrom, parseCampaignEmailList, resolveCampaignSenderEmail } from "@/lib/marketing/campaign-email-options";
 
 async function recipients(groupId: string, groupName: string) {
   if (groupId === "manual_emails") {
@@ -114,7 +114,7 @@ export async function deliverApprovedCampaign(campaignId: string, actorId: strin
         `;
 
         await transporter.sendMail({
-          from: `Vouchins <${senderEmail}>`,
+          from: formatCampaignSenderFrom(senderEmail),
           to,
           ...(ccForRecipient.length > 0 ? { cc: ccForRecipient } : {}),
           ...(bccForRecipient.length > 0 ? { bcc: bccForRecipient } : {}),
